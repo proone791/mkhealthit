@@ -34,7 +34,12 @@
 
   function setNow(rung) {
     if (!now || !rung) return;
-    now.textContent = "Rung " + rung.getAttribute("data-rung") + " · " + rung.getAttribute("data-name");
+    var path = rung.getAttribute("data-path");
+    var rungNo = rung.getAttribute("data-rung");
+    var name = rung.getAttribute("data-name");
+    if (path === "handstand") now.textContent = "Handstand " + rungNo + " · " + name;
+    else if (path === "planche") now.textContent = "Planche " + rungNo + " · " + name;
+    else now.textContent = "Rung " + rungNo + " · " + name;
   }
 
   function addDemo(rung) {
