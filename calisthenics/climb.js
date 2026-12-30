@@ -104,9 +104,28 @@
     });
   }
 
+  function showColumn(path) {
+    Array.prototype.forEach.call(document.querySelectorAll(".goal-col"), function (col) {
+      var match = col.getAttribute("data-goal") === path;
+      col.classList.toggle("active", match);
+      col.hidden = !match;
+    });
+    rungs.forEach(function (rung) {
+      if (rung.getAttribute("data-path") !== path) rung.open = false;
+    });
+    setActiveGroup(path);
+  }
+
+  function floorRung(path) {
+    if (path === "planche") return floor;
+    return rungs.filter(function (rung) {
+      return rung.getAttribute("data-path") === path && rung.getAttribute("data-rung") === "1";
+    })[0];
+  }
+
   function goToColumn(path, rung) {
     var col = document.getElementById("col-" + path);
-    setActiveGroup(path);
+    showColumn(path);
     if (rung) {
       rungs.forEach(function (other) {
         other.open = other === rung;
@@ -114,6 +133,8 @@
       setNow(rung);
       rung.scrollIntoView({ block: "nearest", inline: "nearest" });
     } else {
+      var start = floorRung(path);
+      if (start) setNow(start);
       scrollToEl(col);
     }
     syncVideos();
@@ -257,7 +278,7 @@
           if (other !== rung) other.open = false;
         });
         setNow(rung);
-        setActiveGroup(rung.getAttribute("data-path"));
+        showColumn(rung.getAttribute("data-path"));
         rung.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
       syncVideos();
@@ -289,9 +310,17 @@
     if (!floor) return;
     floor.open = true;
     setNow(floor);
-    setActiveGroup("planche");
+    showColumn("planche");
     floor.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncVideos();
+  }
+
+  var skip = document.querySelector(".skip");
+  if (skip) {
+    skip.addEventListener("click", function (event) {
+      event.preventDefault();
+      goToFloor();
+    });
   }
 
   if (document.readyState === "complete") {

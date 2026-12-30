@@ -175,13 +175,23 @@ h2 {
 
 .goals {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.9rem;
-  align-items: end;
+  justify-items: center;
 }
 
 .goal-col {
   position: relative;
+  display: none;
+  width: min(42rem, 100%);
+}
+
+.goal-col.active {
+  display: block;
+}
+
+.goal-col[hidden] {
+  display: none !important;
 }
 
 
@@ -317,19 +327,6 @@ h2 {
   .goals {
     grid-template-columns: 1fr;
   }
-
-  .goal-col[data-goal="handstand"] {
-    order: 1;
-  }
-
-  .goal-col[data-goal="muscle-up"] {
-    order: 2;
-  }
-
-  .goal-col[data-goal="planche"] {
-    order: 3;
-  }
-
 }
 
 @media (max-width: 520px) {
