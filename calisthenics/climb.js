@@ -28,6 +28,7 @@
     "Planche lean": { frames: ["planche-lean-1.webp"] },
     "Pseudo push-up": { video: "pseudo-push-up.mp4", poster: "pseudo-push-up-1.webp" },
     "Frog stand": { frames: ["frog-stand-1.webp"] },
+    "Crow pose": { frames: ["crow-pose-1.webp"] },
     "Tuck planche": { frames: ["tuck-planche-1.webp"] },
     "Wall handstand": { frames: ["wall-handstand-hold-1.webp"] },
     "Advanced tuck planche": { frames: ["adv-tuck-planche-1.webp"] },
