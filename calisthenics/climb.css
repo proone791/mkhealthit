@@ -9,7 +9,7 @@
   --accent-strong: #a9c6de;
   --logo-gray: #6d767f;
   --max: 42rem;
-  --wide: 64rem;
+  --wide: 88rem;
   --header-h: 4.4rem;
 }
 
@@ -134,29 +134,23 @@ h2 {
 
 .goals {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 0.9rem;
-  align-items: start;
+  align-items: end;
 }
 
-.goal-col,
-.trunk {
+.goal-col {
   position: relative;
 }
 
-.goal-col::before,
-.trunk::before {
+.goal-col::before {
   content: "";
   position: absolute;
-  top: 1.4rem;
+  top: 7.2rem;
   bottom: 1.4rem;
   left: calc(0.55rem + 1.05rem);
   width: 3px;
   background: var(--rule);
-}
-
-.goal-col::before {
-  top: 7.2rem;
 }
 
 .goal-head {
@@ -173,13 +167,6 @@ h2 {
 .goal-head p:last-child {
   margin: 0;
   color: var(--muted);
-}
-
-.fork-note {
-  margin: 0.9rem 0 0.7rem;
-  color: var(--accent);
-  font-weight: 700;
-  text-align: center;
 }
 
 .rung {
@@ -291,9 +278,21 @@ h2 {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   .goals {
     grid-template-columns: 1fr;
+  }
+
+  .goal-col[data-goal="handstand"] {
+    order: 1;
+  }
+
+  .goal-col[data-goal="muscle-up"] {
+    order: 2;
+  }
+
+  .goal-col[data-goal="planche"] {
+    order: 3;
   }
 
   .goal-col::before {

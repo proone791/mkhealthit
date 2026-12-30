@@ -17,7 +17,14 @@
     "Hollow hold": { frames: ["hollow-body-hold-1.webp"] },
     "Bench dip": { video: "bench-dip.mp4", poster: "bench-dip-1.webp" },
     "Inverted row": { video: "table-inverted-row.mp4", poster: "table-inverted-row-1.webp" },
+    "Pike hold": { frames: ["pike-push-up-1.webp"] },
     "Pike push-up": { video: "pike-push-up.mp4", poster: "pike-push-up-1.webp" },
+    "Dead hang": { frames: ["dead-hang-1.webp"] },
+    "Active hang": { frames: ["dead-hang-1.webp"] },
+    "Flexed-arm hang": { frames: ["pull-up-2.webp"] },
+    "Straight bar dip": { video: "straight-bar-dip.mp4", poster: "straight-bar-dip-1.webp" },
+    "Chest-to-bar pull-up": { video: "chest-to-bar-pull-up.mp4", poster: "chest-to-bar-pull-up-1.webp" },
+    "Muscle-up": { video: "muscle-up.mp4", poster: "muscle-up-1.webp" },
     "Planche lean": { frames: ["planche-lean-1.webp"] },
     "Pseudo push-up": { video: "pseudo-push-up.mp4", poster: "pseudo-push-up-1.webp" },
     "Frog stand": { frames: ["frog-stand-1.webp"] },
@@ -39,6 +46,7 @@
     var name = rung.getAttribute("data-name");
     if (path === "handstand") now.textContent = "Handstand " + rungNo + " · " + name;
     else if (path === "planche") now.textContent = "Planche " + rungNo + " · " + name;
+    else if (path === "muscle-up") now.textContent = "Muscle-up " + rungNo + " · " + name;
     else now.textContent = "Rung " + rungNo + " · " + name;
   }
 
