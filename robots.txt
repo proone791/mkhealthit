@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /calisthenics
+Disallow: /calisthenics/
 
 Sitemap: https://mkhealthit.com/sitemap.xml
