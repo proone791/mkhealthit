@@ -11,6 +11,11 @@
   var clockEl = document.getElementById("minigame-clock");
   var youEl = document.getElementById("minigame-you");
   var botEl = document.getElementById("minigame-bot");
+  var botLabelEl = document.getElementById("minigame-bot-label");
+  var paceEl = document.getElementById("minigame-pace");
+  var kindPaceEl = document.getElementById("minigame-kind-pace");
+  var diffWrap = document.getElementById("minigame-diffs");
+  var kindWrap = document.getElementById("minigame-kinds");
   var resultEl = document.getElementById("minigame-result");
   if (!overlay || !openBtn || !video || !canvas) return;
 
@@ -27,13 +32,34 @@
   var roundTimer = 0;
   var roundEnds = 0;
   var youReps = 0;
+  var youPoints = 0;
   var botReps = 0;
   var botTarget = 0;
+  var botPointsEach = 3;
   var repPhase = "up";
   var downFrames = 0;
   var upFrames = 0;
   var inFrame = false;
   var lastCue = "";
+  var difficulties = [
+    { id: "beginner", label: "Beginner", interval: 8000 },
+    { id: "easy", label: "Easy", interval: 5500 },
+    { id: "medium", label: "Medium", interval: 3500 },
+    { id: "hard", label: "Hard", interval: 2200 },
+    { id: "master", label: "Master", interval: 1400 }
+  ];
+  var difficulty = difficulties[0];
+  var kinds = [
+    { id: "wall", label: "Wall push-up", points: 1 },
+    { id: "incline", label: "Incline push-up", points: 2 },
+    { id: "knee", label: "Knee push-up", points: 2 },
+    { id: "push-up", label: "Push-up", points: 3 },
+    { id: "pseudo", label: "Pseudo push-up", points: 4 },
+    { id: "pike", label: "Pike push-up", points: 5 },
+    { id: "handstand", label: "Handstand push-up", points: 8 },
+    { id: "planche", label: "Planche push-up", points: 10 }
+  ];
+  var kind = kinds[3];
 
   var MEDIAPIPE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
   var MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -43,8 +69,69 @@
   }
 
   function setScore() {
-    if (youEl) youEl.textContent = String(youReps);
-    if (botEl) botEl.textContent = String(botReps);
+    if (youEl) youEl.textContent = String(youPoints);
+    if (botEl) botEl.textContent = String(botReps * botPointsEach);
+  }
+
+  function paceText(diff) {
+    var seconds = diff.interval / 1000;
+    var shown = seconds % 1 === 0 ? String(seconds) : seconds.toFixed(1);
+    return diff.label + " bot: one push-up every " + shown + " seconds.";
+  }
+
+  function paintDifficulty() {
+    if (botLabelEl) botLabelEl.textContent = difficulty.label;
+    if (paceEl) paceEl.textContent = paceText(difficulty);
+    if (!diffWrap) return;
+    Array.prototype.forEach.call(diffWrap.querySelectorAll(".minigame-diff"), function (btn) {
+      var on = btn.getAttribute("data-diff") === difficulty.id;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function setButtonsLocked(wrap, locked) {
+    if (!wrap) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll(".minigame-diff"), function (btn) {
+      btn.disabled = locked;
+    });
+  }
+
+  function setDifficultyLocked(locked) {
+    setButtonsLocked(diffWrap, locked);
+    setButtonsLocked(kindWrap, locked);
+  }
+
+  function paintKind() {
+    if (kindPaceEl) {
+      kindPaceEl.textContent = kind.label + ": " + kind.points + " point" + (kind.points === 1 ? "" : "s") + " each. The bot does regular push-ups worth 3.";
+    }
+    if (!kindWrap) return;
+    Array.prototype.forEach.call(kindWrap.querySelectorAll(".minigame-diff"), function (btn) {
+      var on = btn.getAttribute("data-kind") === kind.id;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function chooseKind(id) {
+    if (phase === "countdown" || phase === "play") return;
+    var next = kinds.filter(function (item) { return item.id === id; })[0];
+    if (!next) return;
+    kind = next;
+    paintKind();
+  }
+
+  function chooseDifficulty(id) {
+    if (phase === "countdown" || phase === "play") return;
+    var next = difficulties.filter(function (item) { return item.id === id; })[0];
+    if (!next) return;
+    difficulty = next;
+    paintDifficulty();
+  }
+
+  function botScoreFor(elapsed) {
+    return Math.min(botTarget, Math.floor(elapsed / difficulty.interval));
   }
 
   function formatClock(ms) {
@@ -161,9 +248,10 @@
       downFrames = 0;
       if (upFrames >= 2 && repPhase === "down") {
         youReps += 1;
+        youPoints += kind.points;
         setScore();
         repPhase = "up";
-        cue("Good rep.");
+        cue("Good " + kind.label.toLowerCase() + ". +" + kind.points);
       } else if (repPhase === "up") {
         cue("Down, then all the way up.");
       }
@@ -210,7 +298,7 @@
       var left = roundEnds - Date.now();
       if (clockEl) clockEl.textContent = formatClock(left);
       var elapsed = 60000 - Math.max(0, left);
-      var nextBot = Math.min(botTarget, Math.floor((elapsed / 60000) * botTarget));
+      var nextBot = botScoreFor(elapsed);
       if (nextBot !== botReps) {
         botReps = nextBot;
         setScore();
@@ -237,10 +325,11 @@
     if (clockEl) clockEl.textContent = "0:00";
     botReps = botTarget;
     setScore();
+    var botPoints = botReps * botPointsEach;
     var line;
-    if (youReps > botReps) line = "You win. " + youReps + " push-ups.";
-    else if (youReps < botReps) line = "Bot wins. You did " + youReps + " push-ups.";
-    else line = "Tie. " + youReps + " push-ups each.";
+    if (youPoints > botPoints) line = "You win against " + difficulty.label + ". " + youPoints + " points.";
+    else if (youPoints < botPoints) line = difficulty.label + " bot wins. You scored " + youPoints + " points.";
+    else line = "Tie with " + difficulty.label + ". " + youPoints + " points each.";
     if (resultEl) {
       resultEl.hidden = false;
       resultEl.textContent = line;
@@ -248,13 +337,15 @@
     setStatus(line);
     if (startBtn) startBtn.hidden = true;
     if (againBtn) againBtn.hidden = false;
+    setDifficultyLocked(false);
   }
 
   function beginPlay() {
     phase = "play";
     youReps = 0;
+    youPoints = 0;
     botReps = 0;
-    botTarget = 8 + Math.floor(Math.random() * 8);
+    botTarget = Math.floor(60000 / difficulty.interval);
     repPhase = "up";
     downFrames = 0;
     upFrames = 0;
@@ -262,7 +353,7 @@
     if (resultEl) resultEl.hidden = true;
     if (clockEl) clockEl.textContent = "1:00";
     roundEnds = Date.now() + 60000;
-    cue("Go. Full push-ups only.");
+    cue("Go. Full " + kind.label.toLowerCase() + "s only.");
   }
 
   function startCountdown() {
@@ -275,6 +366,7 @@
     countdownLeft = 3;
     if (startBtn) startBtn.disabled = true;
     if (againBtn) againBtn.hidden = true;
+    setDifficultyLocked(true);
     if (resultEl) resultEl.hidden = true;
     cue(String(countdownLeft));
     countdownTimer = window.setInterval(function () {
@@ -292,6 +384,7 @@
   function resetRoundUi() {
     phase = "setup";
     youReps = 0;
+    youPoints = 0;
     botReps = 0;
     setScore();
     if (clockEl) clockEl.textContent = "1:00";
@@ -302,6 +395,9 @@
     }
     if (againBtn) againBtn.hidden = true;
     if (retryBtn) retryBtn.hidden = true;
+    setDifficultyLocked(false);
+    paintDifficulty();
+    paintKind();
     lastCue = "";
   }
 
@@ -428,6 +524,22 @@
       openGame();
     });
   }
+  if (diffWrap) {
+    diffWrap.addEventListener("click", function (event) {
+      var btn = event.target.closest(".minigame-diff");
+      if (!btn || btn.disabled) return;
+      chooseDifficulty(btn.getAttribute("data-diff"));
+    });
+  }
+  if (kindWrap) {
+    kindWrap.addEventListener("click", function (event) {
+      var btn = event.target.closest(".minigame-diff");
+      if (!btn || btn.disabled) return;
+      chooseKind(btn.getAttribute("data-kind"));
+    });
+  }
+  paintDifficulty();
+  paintKind();
   overlay.addEventListener("click", function (event) {
     if (event.target === overlay) closeGame();
   });

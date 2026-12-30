@@ -588,6 +588,42 @@ h2 {
   margin: 0.7rem 0 0.8rem;
 }
 
+.minigame-diffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.55rem;
+}
+
+.minigame-diff {
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.minigame-diff.active,
+.minigame-diff:hover,
+.minigame-diff:focus-visible {
+  background: var(--accent);
+  color: #122028;
+}
+
+.minigame-diff:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.minigame-pace {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
 .minigame-stage {
   position: relative;
   overflow: hidden;

@@ -673,14 +673,33 @@
         </div>
         <button class="reset-stats" id="minigame-close" type="button">Close</button>
       </div>
-      <p class="minigame-help">Prop the camera so it can see your arms and body. You have 60 seconds. Only full push-ups count.</p>
+      <p class="minigame-help">Prop the camera so it can see your arms and body. You have 60 seconds. Only full push-ups count. Pick a bot difficulty and the kind of push-up you will do. Harder push-ups are worth more points.</p>
+      <div class="minigame-diffs" id="minigame-diffs" role="group" aria-label="Bot difficulty">
+        <button class="minigame-diff active" type="button" data-diff="beginner">Beginner</button>
+        <button class="minigame-diff" type="button" data-diff="easy">Easy</button>
+        <button class="minigame-diff" type="button" data-diff="medium">Medium</button>
+        <button class="minigame-diff" type="button" data-diff="hard">Hard</button>
+        <button class="minigame-diff" type="button" data-diff="master">Master</button>
+      </div>
+      <p class="minigame-pace" id="minigame-pace">Beginner bot: one push-up every 8 seconds.</p>
+      <div class="minigame-diffs" id="minigame-kinds" role="group" aria-label="Push-up kind">
+        <button class="minigame-diff" type="button" data-kind="wall">Wall · 1</button>
+        <button class="minigame-diff" type="button" data-kind="incline">Incline · 2</button>
+        <button class="minigame-diff" type="button" data-kind="knee">Knee · 2</button>
+        <button class="minigame-diff active" type="button" data-kind="push-up">Push-up · 3</button>
+        <button class="minigame-diff" type="button" data-kind="pseudo">Pseudo · 4</button>
+        <button class="minigame-diff" type="button" data-kind="pike">Pike · 5</button>
+        <button class="minigame-diff" type="button" data-kind="handstand">Handstand · 8</button>
+        <button class="minigame-diff" type="button" data-kind="planche">Planche · 10</button>
+      </div>
+      <p class="minigame-pace" id="minigame-kind-pace">Push-up: 3 points each. The bot does regular push-ups worth 3.</p>
       <div class="minigame-stage">
         <video id="minigame-video" playsinline muted autoplay></video>
         <canvas id="minigame-canvas"></canvas>
         <div class="minigame-hud">
           <p class="minigame-clock" id="minigame-clock">1:00</p>
-          <p>You <strong id="minigame-you">0</strong></p>
-          <p>Bot <strong id="minigame-bot">0</strong></p>
+          <p>You <strong id="minigame-you">0</strong> pts</p>
+          <p><span id="minigame-bot-label">Beginner</span> <strong id="minigame-bot">0</strong> pts</p>
         </div>
         <p class="minigame-status" id="minigame-status">Starting camera…</p>
       </div>
