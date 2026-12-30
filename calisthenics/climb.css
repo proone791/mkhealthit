@@ -11,7 +11,7 @@
   --max: 42rem;
   --wide: 88rem;
   --header-h: 4.4rem;
-  --taskbar-h: 5.6rem;
+  --taskbar-h: 4.4rem;
 }
 
 *,
@@ -120,8 +120,7 @@ body.climb {
 .reset-stats,
 .complete-btn,
 .tada-close,
-.task-group-btn,
-.task-ex {
+.task-group-btn {
   font: inherit;
   cursor: pointer;
 }
@@ -185,15 +184,6 @@ h2 {
   position: relative;
 }
 
-.goal-col::before {
-  content: "";
-  position: absolute;
-  top: 7.2rem;
-  bottom: 1.4rem;
-  left: calc(0.55rem + 1.05rem);
-  width: 3px;
-  background: var(--rule);
-}
 
 .goal-head {
   margin: 0 0 0.7rem;
@@ -224,19 +214,17 @@ h2 {
   border-color: var(--accent);
 }
 
-.rung.done .num::after {
+.rung.done summary::before {
   content: "✓";
-  position: absolute;
-  right: -0.35rem;
-  top: -0.35rem;
-  width: 1rem;
-  height: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
   border-radius: 50%;
   background: var(--accent);
   color: #122028;
-  font-size: 0.68rem;
-  line-height: 1rem;
-  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .rung.start {
@@ -250,38 +238,21 @@ h2 {
 
 .rung summary {
   display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.7rem;
   align-items: center;
   min-height: 3.4rem;
-  padding: 0.7rem 0.8rem 0.7rem 0.55rem;
+  padding: 0.7rem 0.8rem 0.7rem 0.9rem;
   cursor: pointer;
   list-style: none;
 }
 
+.rung.done summary {
+  grid-template-columns: 1.35rem minmax(0, 1fr) auto;
+}
+
 .rung summary::-webkit-details-marker {
   display: none;
-}
-
-.num {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  background: var(--bg-deep);
-  color: var(--accent);
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-
-.rung.start .num {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1c2830;
 }
 
 .kid {
@@ -305,7 +276,7 @@ h2 {
 }
 
 .rung .body {
-  padding: 0 0.9rem 0.95rem 3.45rem;
+  padding: 0 0.9rem 0.95rem 0.9rem;
 }
 
 .demo {
@@ -359,9 +330,6 @@ h2 {
     order: 3;
   }
 
-  .goal-col::before {
-    top: 7.6rem;
-  }
 }
 
 @media (max-width: 520px) {
@@ -472,13 +440,13 @@ h2 {
 
 .task-group {
   display: flex;
-  flex: 1 0 auto;
+  flex: 1 1 0;
   gap: 0.35rem;
-  align-items: center;
-  min-width: max-content;
-  padding: 0.3rem 0.4rem;
-  border: 1px solid var(--rule);
-  background: rgba(22, 29, 34, 0.9);
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .task-group.active {
@@ -486,42 +454,20 @@ h2 {
 }
 
 .task-group-btn {
-  flex: 0 0 auto;
-  padding: 0.45rem 0.65rem;
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 0.7rem 0.65rem;
   border: 1px solid var(--accent);
   background: #1a2830;
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.task-exs {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.task-ex {
-  min-width: 2rem;
-  height: 2rem;
-  padding: 0 0.35rem;
-  border: 1px solid var(--rule);
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.task-ex:hover,
-.task-ex:focus-visible,
+.task-group.active .task-group-btn,
 .task-group-btn:hover,
 .task-group-btn:focus-visible {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.task-ex.done {
-  border-color: var(--accent);
   background: var(--accent);
   color: #122028;
 }
@@ -570,7 +516,7 @@ h2 {
 
 @media (max-width: 520px) {
   :root {
-    --taskbar-h: 6.2rem;
+    --taskbar-h: 4.6rem;
     --header-h: 6.6rem;
   }
 
@@ -594,37 +540,12 @@ h2 {
   }
 
   .taskbar-inner {
-    flex-wrap: wrap;
     gap: 0.35rem;
     overflow-x: hidden;
   }
 
-  .task-group {
-    flex: 1 1 30%;
-    min-width: 0;
-    justify-content: center;
-  }
-
-  .task-group .task-exs {
-    display: none;
-  }
-
-  .task-group.active {
-    flex: 1 1 100%;
-    order: 4;
-    justify-content: flex-start;
-  }
-
-  .task-group.active .task-exs {
-    display: flex;
-    overflow-x: auto;
-  }
-
   .task-group-btn {
-    width: 100%;
-  }
-
-  .task-group.active .task-group-btn {
-    width: auto;
+    font-size: 0.82rem;
+    padding: 0.65rem 0.35rem;
   }
 }

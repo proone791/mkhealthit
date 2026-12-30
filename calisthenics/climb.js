@@ -80,12 +80,11 @@
   function setNow(rung) {
     if (!now || !rung) return;
     var path = rung.getAttribute("data-path");
-    var rungNo = rung.getAttribute("data-rung");
     var name = rung.getAttribute("data-name");
-    if (path === "handstand") now.textContent = "Handstand " + rungNo + " · " + name;
-    else if (path === "planche") now.textContent = "Planche " + rungNo + " · " + name;
-    else if (path === "muscle-up") now.textContent = "Muscle-up " + rungNo + " · " + name;
-    else now.textContent = "Rung " + rungNo + " · " + name;
+    if (path === "handstand") now.textContent = "Handstand · " + name;
+    else if (path === "planche") now.textContent = "Planche · " + name;
+    else if (path === "muscle-up") now.textContent = "Muscle-up · " + name;
+    else now.textContent = name;
   }
 
   function headerOffset() {
@@ -177,10 +176,6 @@
       btn.setAttribute("aria-pressed", complete ? "true" : "false");
       btn.textContent = complete ? "Completed" : "Complete";
     }
-    var key = rungKey(rung);
-    Array.prototype.forEach.call(document.querySelectorAll('.task-ex[data-key="' + key + '"]'), function (chip) {
-      chip.classList.toggle("done", complete);
-    });
   }
 
   function paintStats() {
@@ -249,28 +244,6 @@
         goToColumn(group.id);
       });
       wrap.appendChild(jump);
-
-      var chips = document.createElement("div");
-      chips.className = "task-exs";
-      var colRungs = rungs.filter(function (rung) {
-        return rung.getAttribute("data-path") === group.id;
-      }).slice().sort(function (a, b) {
-        return Number(a.getAttribute("data-rung")) - Number(b.getAttribute("data-rung"));
-      });
-      colRungs.forEach(function (rung) {
-        var chip = document.createElement("button");
-        chip.className = "task-ex";
-        chip.type = "button";
-        chip.textContent = rung.getAttribute("data-rung");
-        chip.title = rung.getAttribute("data-name");
-        chip.setAttribute("aria-label", group.label + " " + rung.getAttribute("data-rung") + " " + rung.getAttribute("data-name"));
-        chip.setAttribute("data-key", rungKey(rung));
-        chip.addEventListener("click", function () {
-          goToColumn(group.id, rung);
-        });
-        chips.appendChild(chip);
-      });
-      wrap.appendChild(chips);
       taskbarInner.appendChild(wrap);
     });
   }
