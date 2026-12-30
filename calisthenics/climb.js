@@ -153,8 +153,8 @@
     demo.setAttribute("aria-hidden", "true");
     if (spec.video) {
       var video = document.createElement("video");
-      video.src = "/calisthenics/demos/" + spec.video + "?v=planche-form";
-      video.poster = "/calisthenics/demos/" + spec.poster + "?v=planche-form";
+      video.src = "/calisthenics/demos/" + spec.video + "?v=planche-lean-forward";
+      video.poster = "/calisthenics/demos/" + spec.poster + "?v=planche-lean-forward";
       video.muted = true;
       video.defaultMuted = true;
       video.loop = true;
@@ -166,7 +166,7 @@
     } else {
       spec.frames.forEach(function (file) {
         var img = document.createElement("img");
-        img.src = "/calisthenics/demos/" + file + "?v=planche-form";
+        img.src = "/calisthenics/demos/" + file + "?v=planche-lean-forward";
         img.alt = "";
         demo.appendChild(img);
       });
