@@ -212,6 +212,320 @@ h2 {
   padding: 0 0.9rem 0.95rem 3.45rem;
 }
 
+.demo {
+  position: relative;
+  height: 7.4rem;
+  margin: 0 0 0.8rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--bg-deep);
+}
+
+.prop {
+  position: absolute;
+  display: none;
+  background: var(--rule);
+}
+
+.prop-floor {
+  display: block;
+  right: 0.8rem;
+  bottom: 0.85rem;
+  left: 0.8rem;
+  height: 2px;
+}
+
+.prop-wall {
+  top: 0.7rem;
+  bottom: 0.85rem;
+  left: 1.1rem;
+  width: 3px;
+}
+
+.prop-box {
+  bottom: 0.85rem;
+  left: 1.3rem;
+  width: 1.7rem;
+  height: 1.5rem;
+}
+
+.prop-bar {
+  top: 1.15rem;
+  right: 1.4rem;
+  left: 1.4rem;
+  height: 3px;
+}
+
+.person {
+  position: absolute;
+  bottom: 0.95rem;
+  left: 50%;
+  width: 2.6rem;
+  height: 4.8rem;
+  transform: translateX(-50%);
+}
+
+.person i {
+  position: absolute;
+  display: block;
+  background: var(--accent);
+}
+
+.head {
+  top: 0;
+  left: 0.85rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+}
+
+.torso {
+  top: 0.95rem;
+  left: 1.18rem;
+  width: 0.24rem;
+  height: 1.7rem;
+}
+
+.arm,
+.leg {
+  width: 0.22rem;
+  border-radius: 2px;
+  transform-origin: top center;
+}
+
+.arm {
+  top: 1.1rem;
+  height: 1.45rem;
+}
+
+.arm-l { left: 0.95rem; transform: rotate(28deg); }
+.arm-r { left: 1.42rem; transform: rotate(-28deg); }
+
+.leg {
+  top: 2.55rem;
+  height: 1.7rem;
+}
+
+.leg-l { left: 1.02rem; transform: rotate(12deg); }
+.leg-r { left: 1.36rem; transform: rotate(-12deg); }
+
+.anim-wall-push .prop-wall,
+.anim-handstand .prop-wall,
+.anim-hspu .prop-wall { display: block; }
+
+.anim-incline-push .prop-box,
+.anim-dip .prop-box { display: block; }
+
+.anim-row .prop-bar,
+.anim-pull .prop-bar { display: block; }
+
+.anim-wall-push .person {
+  left: 42%;
+  transform: translateX(-50%) rotate(18deg);
+  animation: wall-push 1.4s ease-in-out infinite;
+}
+
+.anim-incline-push .person {
+  left: 46%;
+  transform: translateX(-50%) rotate(62deg);
+  animation: incline-push 1.4s ease-in-out infinite;
+}
+
+.anim-squat .person { animation: squat 1.5s ease-in-out infinite; }
+.anim-squat .leg-l { animation: squat-leg-l 1.5s ease-in-out infinite; }
+.anim-squat .leg-r { animation: squat-leg-r 1.5s ease-in-out infinite; }
+
+.anim-knee-plank .person,
+.anim-plank .person,
+.anim-knee-push .person,
+.anim-push .person,
+.anim-lean .person,
+.anim-pseudo .person {
+  bottom: 1.15rem;
+  transform: translateX(-50%) rotate(90deg);
+}
+
+.anim-knee-plank .person { animation: hold-breathe 2.2s ease-in-out infinite; }
+.anim-plank .person { animation: hold-breathe 2.2s ease-in-out infinite; }
+.anim-knee-push .person { animation: floor-push 1.3s ease-in-out infinite; }
+.anim-push .person { animation: floor-push 1.3s ease-in-out infinite; }
+.anim-lean .person { animation: lean-hold 1.8s ease-in-out infinite; }
+.anim-pseudo .person { animation: floor-push 1.4s ease-in-out infinite; }
+
+.anim-bridge .person {
+  bottom: 1.05rem;
+  transform: translateX(-50%) rotate(90deg);
+  animation: bridge 1.6s ease-in-out infinite;
+}
+
+.anim-hollow .person {
+  bottom: 1.2rem;
+  transform: translateX(-50%) rotate(90deg);
+  animation: hollow 1.8s ease-in-out infinite;
+}
+
+.anim-dip .person {
+  left: 46%;
+  animation: dip 1.4s ease-in-out infinite;
+}
+
+.anim-row .person {
+  top: 1.3rem;
+  bottom: auto;
+  animation: row 1.5s ease-in-out infinite;
+}
+
+.anim-pike .person {
+  animation: pike 1.5s ease-in-out infinite;
+}
+.anim-pike .leg-l { transform: rotate(38deg); }
+.anim-pike .leg-r { transform: rotate(-38deg); }
+
+.anim-frog .person,
+.anim-tuck .person,
+.anim-adv-tuck .person {
+  animation: frog 1.8s ease-in-out infinite;
+}
+.anim-frog .leg-l,
+.anim-tuck .leg-l,
+.anim-adv-tuck .leg-l { transform: rotate(55deg); height: 1.1rem; }
+.anim-frog .leg-r,
+.anim-tuck .leg-r,
+.anim-adv-tuck .leg-r { transform: rotate(-55deg); height: 1.1rem; }
+
+.anim-tuck .person,
+.anim-adv-tuck .person,
+.anim-straddle .person,
+.anim-planche .person,
+.anim-planche-push .person {
+  bottom: 1.7rem;
+  transform: translateX(-50%) rotate(90deg);
+}
+
+.anim-tuck .person { animation: float-hold 1.8s ease-in-out infinite; }
+.anim-adv-tuck .person { animation: float-hold 1.8s ease-in-out infinite; }
+.anim-straddle .person { animation: float-hold 1.8s ease-in-out infinite; }
+.anim-planche .person { animation: float-hold 1.8s ease-in-out infinite; }
+.anim-planche-push .person { animation: floor-push 1.4s ease-in-out infinite; }
+
+.anim-straddle .leg-l { transform: rotate(48deg); }
+.anim-straddle .leg-r { transform: rotate(-48deg); }
+
+.anim-handstand .person,
+.anim-hspu .person {
+  bottom: 1.1rem;
+  transform: translateX(-50%) rotate(180deg);
+}
+.anim-handstand .person { animation: hold-breathe 2.2s ease-in-out infinite; }
+.anim-hspu .person { animation: hspu 1.4s ease-in-out infinite; }
+
+.anim-lsit .person { animation: hold-breathe 2.2s ease-in-out infinite; }
+.anim-lsit .leg-l { transform: rotate(78deg); }
+.anim-lsit .leg-r { transform: rotate(62deg); }
+
+.anim-pull .person {
+  top: 1.25rem;
+  bottom: auto;
+  animation: pull 1.5s ease-in-out infinite;
+}
+
+@keyframes wall-push {
+  0%, 100% { transform: translateX(-50%) rotate(18deg); }
+  50% { transform: translateX(calc(-50% - 0.55rem)) rotate(28deg); }
+}
+
+@keyframes incline-push {
+  0%, 100% { transform: translateX(-50%) rotate(62deg); }
+  50% { transform: translateX(calc(-50% - 0.35rem)) rotate(74deg); }
+}
+
+@keyframes squat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(0.7rem); }
+}
+
+@keyframes squat-leg-l {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(38deg); }
+}
+
+@keyframes squat-leg-r {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(-38deg); }
+}
+
+@keyframes hold-breathe {
+  0%, 100% { transform: translateX(-50%) rotate(var(--pose, 0deg)) translateY(0); }
+  50% { transform: translateX(-50%) rotate(var(--pose, 0deg)) translateY(-0.12rem); }
+}
+
+.anim-knee-plank .person,
+.anim-plank .person { --pose: 90deg; }
+.anim-handstand .person { --pose: 180deg; }
+.anim-lsit .person { --pose: 0deg; }
+
+@keyframes floor-push {
+  0%, 100% { transform: translateX(-50%) rotate(90deg) translateY(0); }
+  50% { transform: translateX(-50%) rotate(90deg) translateY(0.38rem); }
+}
+
+@keyframes lean-hold {
+  0%, 100% { transform: translateX(-50%) rotate(78deg); }
+  50% { transform: translateX(-50%) rotate(68deg); }
+}
+
+@keyframes bridge {
+  0%, 100% { transform: translateX(-50%) rotate(90deg) translateY(0.35rem); }
+  50% { transform: translateX(-50%) rotate(90deg) translateY(-0.15rem); }
+}
+
+@keyframes hollow {
+  0%, 100% { transform: translateX(-50%) rotate(78deg); }
+  50% { transform: translateX(-50%) rotate(68deg); }
+}
+
+@keyframes dip {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(0.55rem); }
+}
+
+@keyframes row {
+  0%, 100% { transform: translateX(-50%) rotate(90deg) translateY(0.7rem); }
+  50% { transform: translateX(-50%) rotate(90deg) translateY(0); }
+}
+
+@keyframes pike {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(0.4rem); }
+}
+
+@keyframes frog {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-0.18rem); }
+}
+
+@keyframes float-hold {
+  0%, 100% { transform: translateX(-50%) rotate(90deg) translateY(0); }
+  50% { transform: translateX(-50%) rotate(90deg) translateY(-0.16rem); }
+}
+
+@keyframes hspu {
+  0%, 100% { transform: translateX(-50%) rotate(180deg) translateY(0); }
+  50% { transform: translateX(-50%) rotate(180deg) translateY(0.4rem); }
+}
+
+@keyframes pull {
+  0%, 100% { transform: translateX(-50%) translateY(0.85rem); }
+  50% { transform: translateX(-50%) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo .person,
+  .demo .leg {
+    animation: none !important;
+  }
+}
+
 .rung dl {
   margin: 0.8rem 0 0;
 }
