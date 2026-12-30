@@ -318,7 +318,8 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demo.hold img {
+  .demo.hold img,
+  .confetti-piece {
     animation: none !important;
   }
 }
@@ -467,6 +468,38 @@ h2 {
 .task-group-btn:focus-visible {
   background: var(--accent);
   color: #122028;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti[hidden] {
+  display: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 0.08rem;
+  opacity: 0;
+  animation: confetti-pop 1.35s ease-out forwards;
+}
+
+@keyframes confetti-pop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7);
+  }
 }
 
 .tada {

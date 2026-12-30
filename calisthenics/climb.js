@@ -8,6 +8,9 @@
   var tada = document.getElementById("tada");
   var tadaMsg = document.getElementById("tada-msg");
   var tadaClose = document.getElementById("tada-close");
+  var confetti = document.getElementById("confetti");
+  var confettiTimer = 0;
+  var confettiColors = ["#89b0d1", "#a9c6de", "#f2d36b", "#e07a5f", "#7dcea0", "#f4f7fa"];
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var players = [];
   var storeKey = "floor-climb-complete";
@@ -200,13 +203,52 @@
   }
 
   function paintStats() {
-    if (statsCount) statsCount.textContent = done.length + " complete";
+    if (statsCount) statsCount.textContent = done.length + " out of " + rungs.length + " complete";
     rungs.forEach(paintComplete);
+  }
+
+  function isPeak(rung) {
+    var tag = rung.querySelector(".tag");
+    return !!(tag && tag.textContent.trim() === "Peak");
+  }
+
+  function hideConfetti() {
+    if (confettiTimer) {
+      window.clearTimeout(confettiTimer);
+      confettiTimer = 0;
+    }
+    if (!confetti) return;
+    confetti.innerHTML = "";
+    confetti.hidden = true;
+  }
+
+  function popConfetti(origin) {
+    if (!confetti || reduceMotion) return;
+    hideConfetti();
+    var rect = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+    var startX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    var startY = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    confetti.hidden = false;
+    for (var i = 0; i < 56; i += 1) {
+      var piece = document.createElement("span");
+      var angle = (Math.PI * 2 * i) / 56 + (Math.random() - 0.5) * 0.5;
+      var distance = 90 + Math.random() * 220;
+      piece.className = "confetti-piece";
+      piece.style.left = startX + "px";
+      piece.style.top = startY + "px";
+      piece.style.background = confettiColors[i % confettiColors.length];
+      piece.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      piece.style.setProperty("--dy", Math.sin(angle) * distance + 80 + Math.random() * 140 + "px");
+      piece.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 720) + "deg");
+      piece.style.animationDelay = Math.random() * 0.12 + "s";
+      confetti.appendChild(piece);
+    }
+    confettiTimer = window.setTimeout(hideConfetti, 1600);
   }
 
   function showTada(rung) {
     if (!tada || !tadaMsg) return;
-    tadaMsg.textContent = "You completed " + rung.getAttribute("data-name") + ".";
+    tadaMsg.textContent = "congrats!! you have completed " + rung.getAttribute("data-name") + " exercise";
     tada.hidden = false;
     if (tadaClose) tadaClose.focus();
   }
@@ -222,7 +264,8 @@
       done.push(key);
       saveDone(done);
       paintStats();
-      showTada(rung);
+      popConfetti(rung.querySelector(".complete-btn"));
+      if (isPeak(rung)) showTada(rung);
     } else {
       done.splice(idx, 1);
       saveDone(done);
@@ -235,6 +278,7 @@
     saveDone(done);
     paintStats();
     hideTada();
+    hideConfetti();
   }
 
   function syncVideos() {
