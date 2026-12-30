@@ -1,16 +1,17 @@
 :root {
-  --bg: #303940;
-  --bg-deep: #283138;
-  --panel: #38434c;
+  --bg: #161d22;
+  --bg-deep: #10161a;
+  --panel: #1e282f;
   --ink: #e7eef3;
   --muted: #b7c2cc;
-  --rule: #51606b;
+  --rule: #3a4852;
   --accent: #89b0d1;
   --accent-strong: #a9c6de;
   --logo-gray: #6d767f;
   --max: 42rem;
   --wide: 88rem;
   --header-h: 4.4rem;
+  --taskbar-h: 5.6rem;
 }
 
 *,
@@ -26,9 +27,10 @@ html {
 body.climb {
   margin: 0;
   min-height: 100vh;
+  padding-bottom: calc(var(--taskbar-h) + 0.8rem);
   color: var(--ink);
   background:
-    radial-gradient(ellipse at top, #3a4650 0%, var(--bg) 52%),
+    radial-gradient(ellipse at top, #243038 0%, var(--bg) 52%),
     var(--bg);
   font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
 }
@@ -51,6 +53,12 @@ body.climb {
 .climb-wrap {
   width: min(var(--max), calc(100% - 1.5rem));
   margin-inline: auto;
+}
+
+.climb-wrap.wide,
+.ladder.climb-wrap,
+.peak.climb-wrap {
+  width: min(var(--wide), calc(100% - 1.5rem));
 }
 
 .climb-head {
@@ -94,6 +102,45 @@ body.climb {
   text-align: right;
 }
 
+.head-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.stats {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.reset-stats,
+.complete-btn,
+.tada-close,
+.task-group-btn,
+.task-ex {
+  font: inherit;
+  cursor: pointer;
+}
+
+.reset-stats {
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.reset-stats:hover,
+.reset-stats:focus-visible {
+  background: var(--accent);
+  color: #122028;
+}
+
 .peak {
   padding: 1.6rem 0 1.2rem;
 }
@@ -121,11 +168,6 @@ h2 {
 .rung .body p {
   margin: 0;
   color: var(--muted);
-}
-
-.ladder.climb-wrap,
-.peak.climb-wrap {
-  width: min(var(--wide), calc(100% - 1.5rem));
 }
 
 .ladder {
@@ -157,7 +199,7 @@ h2 {
   margin: 0 0 0.7rem;
   padding: 0.9rem 0.95rem 1rem;
   border: 1px solid var(--accent);
-  background: rgba(40, 49, 56, 0.72);
+  background: rgba(16, 22, 26, 0.88);
 }
 
 .goal-head h2 {
@@ -173,7 +215,28 @@ h2 {
   position: relative;
   margin: 0 0 0.55rem;
   border: 1px solid var(--rule);
-  background: rgba(40, 49, 56, 0.72);
+  background: rgba(16, 22, 26, 0.88);
+  scroll-margin-top: calc(var(--header-h) + 0.6rem);
+  scroll-margin-bottom: calc(var(--taskbar-h) + 0.8rem);
+}
+
+.rung.done {
+  border-color: var(--accent);
+}
+
+.rung.done .num::after {
+  content: "✓";
+  position: absolute;
+  right: -0.35rem;
+  top: -0.35rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #122028;
+  font-size: 0.68rem;
+  line-height: 1rem;
+  text-align: center;
 }
 
 .rung.start {
@@ -201,6 +264,7 @@ h2 {
 }
 
 .num {
+  position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
@@ -328,11 +392,29 @@ h2 {
   color: var(--ink);
 }
 
+.complete-row {
+  margin: 0.9rem 0 0;
+}
+
+.complete-btn {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #122028;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.complete-btn[aria-pressed="true"] {
+  background: transparent;
+  color: var(--accent-strong);
+}
+
 .floor-note {
   margin: 0.4rem 0 1.4rem;
   padding: 1.1rem 1rem 1.15rem;
   border: 1px solid var(--accent);
-  background: rgba(40, 49, 56, 0.72);
+  background: rgba(16, 22, 26, 0.88);
 }
 
 .warmup {
@@ -368,12 +450,139 @@ h2 {
   gap: 0.4rem 1rem;
 }
 
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  border-top: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--bg-deep) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.taskbar-inner {
+  display: flex;
+  gap: 0.55rem;
+  align-items: stretch;
+  min-height: var(--taskbar-h);
+  padding: 0.45rem 0.6rem 0.55rem;
+  overflow-x: auto;
+}
+
+.task-group {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 0.35rem;
+  align-items: center;
+  min-width: max-content;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--rule);
+  background: rgba(22, 29, 34, 0.9);
+}
+
+.task-group.active {
+  border-color: var(--accent);
+}
+
+.task-group-btn {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--accent);
+  background: #1a2830;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.task-exs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.task-ex {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.task-ex:hover,
+.task-ex:focus-visible,
+.task-group-btn:hover,
+.task-group-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.task-ex.done {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #122028;
+}
+
+.tada {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 12, 14, 0.72);
+}
+
+.tada[hidden] {
+  display: none;
+}
+
+.tada-card {
+  width: min(22rem, 100%);
+  padding: 1.3rem 1.2rem 1.15rem;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  text-align: center;
+}
+
+.tada-burst {
+  margin: 0 0 0.4rem;
+  color: var(--accent-strong);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.tada-msg {
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+
+.tada-close {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #122028;
+  font-weight: 700;
+}
+
 @media (max-width: 520px) {
+  :root {
+    --taskbar-h: 6.2rem;
+    --header-h: 6.6rem;
+  }
+
   .head-row {
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
     padding: 0.65rem 0;
+  }
+
+  .head-tools {
+    justify-content: flex-start;
   }
 
   .now {
@@ -382,5 +591,40 @@ h2 {
 
   .rung .body {
     padding-left: 0.9rem;
+  }
+
+  .taskbar-inner {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    overflow-x: hidden;
+  }
+
+  .task-group {
+    flex: 1 1 30%;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .task-group .task-exs {
+    display: none;
+  }
+
+  .task-group.active {
+    flex: 1 1 100%;
+    order: 4;
+    justify-content: flex-start;
+  }
+
+  .task-group.active .task-exs {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .task-group-btn {
+    width: 100%;
+  }
+
+  .task-group.active .task-group-btn {
+    width: auto;
   }
 }

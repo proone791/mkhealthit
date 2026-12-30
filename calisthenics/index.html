@@ -14,12 +14,16 @@
   <a class="skip" href="#floor">Skip to the floor</a>
 
   <header class="climb-head">
-    <div class="climb-wrap head-row">
+    <div class="climb-wrap wide head-row">
       <div>
         <p class="kicker">Floor Climb</p>
         <strong>Start on the floor. Climb up.</strong>
       </div>
-      <p class="now" id="now-rung">Planche 1 · Wall push-up</p>
+      <div class="head-tools">
+        <p class="now" id="now-rung">Planche 1 · Wall push-up</p>
+        <p class="stats" id="stats-count">0 complete</p>
+        <button class="reset-stats" id="reset-stats" type="button">Reset statistics</button>
+      </div>
     </div>
   </header>
 
@@ -32,16 +36,16 @@
 
     <section class="climb-wrap ladder" aria-label="Calisthenics ladders, hardest skills at the top, easiest skills on the floor">
       <div class="goals">
-        <div class="goal-col" data-goal="handstand">
+        <div class="goal-col" id="col-handstand" data-goal="handstand">
           <header class="goal-head">
             <p class="kicker">Goal</p>
             <h2>Handstand push-up</h2>
-            <p>Handstand path. Pike hold, frog stand, crow pose, pike push-up, wall handstand, then the handstand push-up.</p>
+            <p>Handstand path. Pike hold, frog stand, crow pose, pike push-up, wall handstand, handstand, then the handstand push-up.</p>
           </header>
 
-          <details class="rung" data-rung="6" data-path="handstand" data-name="Handstand push-up">
+          <details class="rung" data-rung="7" data-path="handstand" data-name="Handstand push-up">
             <summary>
-              <span class="num">6</span>
+              <span class="num">7</span>
               <span class="labels">
                 <span class="kid">Handstand push-up</span>
               </span>
@@ -52,7 +56,25 @@
               <dl>
                 <div><dt>Today</dt><dd>3 to 5 short presses</dd></div>
                 <div><dt>Ready check</dt><dd>3 handstand push-ups with a straight body</dd></div>
-                <div><dt>Watch for</dt><dd>Only after a steady wall handstand. Stop if the neck or shoulders complain.</dd></div>
+                <div><dt>Watch for</dt><dd>Only after a steady handstand. Stop if the neck or shoulders complain.</dd></div>
+              </dl>
+            </div>
+          </details>
+
+          <details class="rung" data-rung="6" data-path="handstand" data-name="Handstand">
+            <summary>
+              <span class="num">6</span>
+              <span class="labels">
+                <span class="kid">Handstand</span>
+              </span>
+              <span class="tag">High</span>
+            </summary>
+            <div class="body">
+              <p>Hands on the floor, away from the wall. Kick up and hold a tall handstand. Look at the floor between the hands. A grown-up spots.</p>
+              <dl>
+                <div><dt>Today</dt><dd>5 holds of 3 to 8 seconds</dd></div>
+                <div><dt>Ready check</dt><dd>A 5-second handstand with no wall</dd></div>
+                <div><dt>Watch for</dt><dd>Soft mat. Come down if you start to tip. A grown-up stays close.</dd></div>
               </dl>
             </div>
           </details>
@@ -148,7 +170,7 @@
           </details>
         </div>
 
-        <div class="goal-col" data-goal="planche">
+        <div class="goal-col" id="col-planche" data-goal="planche">
           <header class="goal-head">
             <p class="kicker">Goal</p>
             <h2>Planche</h2>
@@ -463,7 +485,7 @@
           </details>
         </div>
 
-        <div class="goal-col" data-goal="muscle-up">
+        <div class="goal-col" id="col-muscle-up" data-goal="muscle-up">
           <header class="goal-head">
             <p class="kicker">Goal</p>
             <h2>Muscle-up</h2>
@@ -673,6 +695,18 @@
       <span>mkhealthit.com/calisthenics</span>
     </div>
   </footer>
+
+  <div class="tada" id="tada" hidden>
+    <div class="tada-card" role="dialog" aria-labelledby="tada-title" aria-modal="true">
+      <p class="tada-burst" id="tada-title">Tada!</p>
+      <p class="tada-msg" id="tada-msg">You completed this exercise.</p>
+      <button class="tada-close" id="tada-close" type="button">Keep climbing</button>
+    </div>
+  </div>
+
+  <nav class="taskbar" id="taskbar" aria-label="Exercise groups">
+    <div class="taskbar-inner" id="taskbar-inner"></div>
+  </nav>
 
   <script src="/calisthenics/climb.js"></script>
 </body>

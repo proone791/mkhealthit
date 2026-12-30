@@ -2,8 +2,20 @@
   var rungs = Array.prototype.slice.call(document.querySelectorAll(".rung"));
   var now = document.getElementById("now-rung");
   var floor = document.getElementById("floor");
+  var statsCount = document.getElementById("stats-count");
+  var resetBtn = document.getElementById("reset-stats");
+  var taskbarInner = document.getElementById("taskbar-inner");
+  var tada = document.getElementById("tada");
+  var tadaMsg = document.getElementById("tada-msg");
+  var tadaClose = document.getElementById("tada-close");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var players = [];
+  var storeKey = "floor-climb-complete";
+  var groups = [
+    { id: "handstand", label: "Handstand" },
+    { id: "planche", label: "Planche" },
+    { id: "muscle-up", label: "Muscle-up" }
+  ];
 
   var demoByName = {
     "Wall push-up": { video: "wall-push-up.mp4", poster: "wall-push-up-1.webp" },
@@ -31,6 +43,7 @@
     "Crow pose": { frames: ["crow-pose-1.webp"] },
     "Tuck planche": { frames: ["tuck-planche-1.webp"] },
     "Wall handstand": { frames: ["wall-handstand-hold-1.webp"] },
+    "Handstand": { frames: ["handstand-1.webp"] },
     "Advanced tuck planche": { frames: ["adv-tuck-planche-1.webp"] },
     "L-sit": { frames: ["l-sit-1.webp"] },
     "Pull-up": { video: "pull-up.mp4", poster: "pull-up-1.webp" },
@@ -39,6 +52,30 @@
     "Planche": { frames: ["planche-1.webp"] },
     "Planche push-up": { video: "planche-push-up.mp4", poster: "planche-push-up-1.webp" }
   };
+
+  function rungKey(rung) {
+    return rung.getAttribute("data-path") + ":" + rung.getAttribute("data-rung") + ":" + rung.getAttribute("data-name");
+  }
+
+  function loadDone() {
+    try {
+      var raw = window.localStorage.getItem(storeKey);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveDone(done) {
+    window.localStorage.setItem(storeKey, JSON.stringify(done));
+  }
+
+  var done = loadDone();
+
+  function isDone(rung) {
+    return done.indexOf(rungKey(rung)) !== -1;
+  }
 
   function setNow(rung) {
     if (!now || !rung) return;
@@ -49,6 +86,38 @@
     else if (path === "planche") now.textContent = "Planche " + rungNo + " · " + name;
     else if (path === "muscle-up") now.textContent = "Muscle-up " + rungNo + " · " + name;
     else now.textContent = "Rung " + rungNo + " · " + name;
+  }
+
+  function headerOffset() {
+    var head = document.querySelector(".climb-head");
+    return head ? head.getBoundingClientRect().height + 8 : 8;
+  }
+
+  function scrollToEl(el) {
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + window.scrollY - headerOffset();
+    window.scrollTo(0, Math.max(0, top));
+  }
+
+  function setActiveGroup(path) {
+    Array.prototype.forEach.call(document.querySelectorAll(".task-group"), function (group) {
+      group.classList.toggle("active", group.getAttribute("data-goal") === path);
+    });
+  }
+
+  function goToColumn(path, rung) {
+    var col = document.getElementById("col-" + path);
+    setActiveGroup(path);
+    if (rung) {
+      rungs.forEach(function (other) {
+        other.open = other === rung;
+      });
+      setNow(rung);
+      rung.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } else {
+      scrollToEl(col);
+    }
+    syncVideos();
   }
 
   function addDemo(rung) {
@@ -83,6 +152,75 @@
     players.push({ rung: rung, demo: demo, spec: spec });
   }
 
+  function addComplete(rung) {
+    var body = rung.querySelector(".body");
+    if (!body || body.querySelector(".complete-btn")) return;
+    var row = document.createElement("p");
+    row.className = "complete-row";
+    var btn = document.createElement("button");
+    btn.className = "complete-btn";
+    btn.type = "button";
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleComplete(rung);
+    });
+    row.appendChild(btn);
+    body.appendChild(row);
+  }
+
+  function paintComplete(rung) {
+    var complete = isDone(rung);
+    rung.classList.toggle("done", complete);
+    var btn = rung.querySelector(".complete-btn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", complete ? "true" : "false");
+      btn.textContent = complete ? "Completed" : "Complete";
+    }
+    var key = rungKey(rung);
+    Array.prototype.forEach.call(document.querySelectorAll('.task-ex[data-key="' + key + '"]'), function (chip) {
+      chip.classList.toggle("done", complete);
+    });
+  }
+
+  function paintStats() {
+    if (statsCount) statsCount.textContent = done.length + " complete";
+    rungs.forEach(paintComplete);
+  }
+
+  function showTada(rung) {
+    if (!tada || !tadaMsg) return;
+    tadaMsg.textContent = "You completed " + rung.getAttribute("data-name") + ".";
+    tada.hidden = false;
+    if (tadaClose) tadaClose.focus();
+  }
+
+  function hideTada() {
+    if (tada) tada.hidden = true;
+  }
+
+  function toggleComplete(rung) {
+    var key = rungKey(rung);
+    var idx = done.indexOf(key);
+    if (idx === -1) {
+      done.push(key);
+      saveDone(done);
+      paintStats();
+      showTada(rung);
+    } else {
+      done.splice(idx, 1);
+      saveDone(done);
+      paintStats();
+    }
+  }
+
+  function resetStats() {
+    done = [];
+    saveDone(done);
+    paintStats();
+    hideTada();
+  }
+
   function syncVideos() {
     players.forEach(function (player) {
       var video = player.demo.querySelector("video");
@@ -96,14 +234,58 @@
     });
   }
 
+  function buildTaskbar() {
+    if (!taskbarInner) return;
+    groups.forEach(function (group) {
+      var wrap = document.createElement("div");
+      wrap.className = "task-group";
+      wrap.setAttribute("data-goal", group.id);
+
+      var jump = document.createElement("button");
+      jump.className = "task-group-btn";
+      jump.type = "button";
+      jump.textContent = group.label;
+      jump.addEventListener("click", function () {
+        goToColumn(group.id);
+      });
+      wrap.appendChild(jump);
+
+      var chips = document.createElement("div");
+      chips.className = "task-exs";
+      var colRungs = rungs.filter(function (rung) {
+        return rung.getAttribute("data-path") === group.id;
+      }).slice().sort(function (a, b) {
+        return Number(a.getAttribute("data-rung")) - Number(b.getAttribute("data-rung"));
+      });
+      colRungs.forEach(function (rung) {
+        var chip = document.createElement("button");
+        chip.className = "task-ex";
+        chip.type = "button";
+        chip.textContent = rung.getAttribute("data-rung");
+        chip.title = rung.getAttribute("data-name");
+        chip.setAttribute("aria-label", group.label + " " + rung.getAttribute("data-rung") + " " + rung.getAttribute("data-name"));
+        chip.setAttribute("data-key", rungKey(rung));
+        chip.addEventListener("click", function () {
+          goToColumn(group.id, rung);
+        });
+        chips.appendChild(chip);
+      });
+      wrap.appendChild(chips);
+      taskbarInner.appendChild(wrap);
+    });
+  }
+
   rungs.forEach(function (rung) {
     addDemo(rung);
+    addComplete(rung);
     rung.addEventListener("toggle", function () {
       if (rung.open) {
         rungs.forEach(function (other) {
           if (other !== rung) other.open = false;
         });
         setNow(rung);
+        setActiveGroup(rung.getAttribute("data-path"));
+        rung.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
       syncVideos();
     });
@@ -111,14 +293,31 @@
 
   document.addEventListener("visibilitychange", syncVideos);
 
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      resetStats();
+    });
+  }
+
+  if (tadaClose) tadaClose.addEventListener("click", hideTada);
+  if (tada) {
+    tada.addEventListener("click", function (event) {
+      if (event.target === tada) hideTada();
+    });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") hideTada();
+  });
+
+  buildTaskbar();
+  paintStats();
+
   function goToFloor() {
     if (!floor) return;
     floor.open = true;
     setNow(floor);
-    var head = document.querySelector(".climb-head");
-    var offset = head ? head.getBoundingClientRect().height + 8 : 8;
-    var top = floor.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo(0, Math.max(0, top));
+    setActiveGroup("planche");
+    floor.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncVideos();
   }
 
