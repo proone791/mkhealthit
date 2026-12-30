@@ -228,7 +228,7 @@ h2 {
   height: 100%;
   object-fit: contain;
   background: #12181c;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.55s ease-in-out;
 }
 
 .demo img.frame-b {
@@ -255,6 +255,14 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   .demo img {
     transition: none;
+  }
+
+  .demo.is-b img.frame-a {
+    opacity: 1;
+  }
+
+  .demo.is-b img.frame-b {
+    opacity: 0;
   }
 
   .demo.hold img {
