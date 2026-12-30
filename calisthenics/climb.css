@@ -221,26 +221,14 @@ h2 {
   background: #12181c;
 }
 
-.demo img {
+.demo img,
+.demo video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   background: #12181c;
-  transition: opacity 0.55s ease-in-out;
-}
-
-.demo img.frame-b {
-  opacity: 0;
-}
-
-.demo.is-b img.frame-a {
-  opacity: 0;
-}
-
-.demo.is-b img.frame-b {
-  opacity: 1;
 }
 
 .demo.hold img {
@@ -253,18 +241,6 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demo img {
-    transition: none;
-  }
-
-  .demo.is-b img.frame-a {
-    opacity: 1;
-  }
-
-  .demo.is-b img.frame-b {
-    opacity: 0;
-  }
-
   .demo.hold img {
     animation: none !important;
   }
