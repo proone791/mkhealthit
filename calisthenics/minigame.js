@@ -12,7 +12,7 @@
   }
 
   function visible(point) {
-    return point && (point.visibility == null || point.visibility > 0.45);
+    return point && (point.visibility == null || point.visibility > 0.3);
   }
 
   function angle(a, b, c) {
@@ -24,6 +24,38 @@
     if (!mag) return 180;
     var cosine = Math.min(1, Math.max(-1, (abx * cbx + aby * cby) / mag));
     return Math.acos(cosine) * 180 / Math.PI;
+  }
+
+  function angle3(a, b, c) {
+    var abx = a.x - b.x;
+    var aby = a.y - b.y;
+    var abz = (a.z || 0) - (b.z || 0);
+    var cbx = c.x - b.x;
+    var cby = c.y - b.y;
+    var cbz = (c.z || 0) - (b.z || 0);
+    var mag = Math.hypot(abx, aby, abz) * Math.hypot(cbx, cby, cbz);
+    if (!mag) return 180;
+    var cosine = Math.min(1, Math.max(-1, (abx * cbx + aby * cby + abz * cbz) / mag));
+    return Math.acos(cosine) * 180 / Math.PI;
+  }
+
+  function armBend(image, world, shoulder, elbow, wrist) {
+    if (!image || !visible(image[shoulder]) || !visible(image[elbow]) || !visible(image[wrist])) {
+      return null;
+    }
+    if (world && world[shoulder] && world[elbow] && world[wrist]) {
+      return angle3(world[shoulder], world[elbow], world[wrist]);
+    }
+    return angle(image[shoulder], image[elbow], image[wrist]);
+  }
+
+  function bestArmAngle(image, world) {
+    var left = armBend(image, world, 11, 13, 15);
+    var right = armBend(image, world, 12, 14, 16);
+    if (left == null && right == null) return null;
+    if (left == null) return right;
+    if (right == null) return left;
+    return (left + right) / 2;
   }
 
   function mid(a, b) {
@@ -140,7 +172,8 @@
   root.FloorClimbPushup = {
     kinds: kinds,
     classify: classifyPushup,
-    vote: voteKind
+    vote: voteKind,
+    armAngle: bestArmAngle
   };
 
   if (typeof document === "undefined") return;
@@ -265,19 +298,8 @@
     return mins + ":" + (secs < 10 ? "0" : "") + secs;
   }
 
-  function armAngle(landmarks, shoulder, elbow, wrist) {
-    if (!visible(landmarks[shoulder]) || !visible(landmarks[elbow]) || !visible(landmarks[wrist])) {
-      return null;
-    }
-    return angle(landmarks[shoulder], landmarks[elbow], landmarks[wrist]);
-  }
-
-  function poseReady(landmarks) {
-    var needed = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
-    for (var i = 0; i < needed.length; i += 1) {
-      if (!visible(landmarks[needed[i]])) return false;
-    }
-    return true;
+  function poseReady(landmarks, world) {
+    return bestArmAngle(landmarks, world) != null;
   }
 
   function drawPose(landmarks) {
@@ -321,20 +343,17 @@
     setStatus(text);
   }
 
-  function readPushup(landmarks) {
-    if (!poseReady(landmarks)) {
+  function readPushup(landmarks, world) {
+    if (!poseReady(landmarks, world)) {
       inFrame = false;
-      if (phase === "setup" || phase === "ready") {
-        cue("Get your whole body in frame, including your feet.");
+      if (phase === "setup" || phase === "ready" || phase === "play") {
+        cue("Get your arms in frame.");
       }
       return;
     }
     inFrame = true;
     noteKind(landmarks);
-    var left = armAngle(landmarks, 11, 13, 15);
-    var right = armAngle(landmarks, 12, 14, 16);
-    if (left == null || right == null) return;
-    var avg = (left + right) / 2;
+    var avg = bestArmAngle(landmarks, world);
 
     if (phase === "setup" || phase === "ready") {
       if (startBtn) startBtn.disabled = false;
@@ -345,7 +364,7 @@
 
     if (phase !== "play") return;
 
-    if (avg < 100) {
+    if (avg < 120) {
       downFrames += 1;
       upFrames = 0;
       if (downFrames >= 2 && repPhase === "up") {
@@ -354,7 +373,7 @@
       } else if (repPhase === "up") {
         cue("Lower.");
       }
-    } else if (avg > 155) {
+    } else if (avg > 138) {
       upFrames += 1;
       downFrames = 0;
       if (upFrames >= 2 && repPhase === "down") {
@@ -399,11 +418,12 @@
       return;
     }
     var landmarks = result && result.landmarks && result.landmarks[0];
+    var world = result && result.worldLandmarks && result.worldLandmarks[0];
     drawPose(landmarks);
-    if (landmarks) readPushup(landmarks);
+    if (landmarks) readPushup(landmarks, world);
     else {
       inFrame = false;
-      if (phase === "setup" || phase === "ready") {
+      if (phase === "setup" || phase === "ready" || phase === "play") {
         cue("Step back so the camera can see you.");
       }
     }
@@ -603,7 +623,7 @@
       await loadLandmarker();
       running = true;
       loop();
-      setStatus("Get your whole body in frame, including your feet.");
+      setStatus("Get your arms in frame. Feet help the camera tell the push-up kind.");
     } catch (err) {
       if (stream) setStatus("Could not load the rep counter. Check the network, then try again.");
       else setStatus(cameraError(err));
@@ -631,7 +651,7 @@
       resetRoundUi();
       phase = inFrame ? "ready" : "setup";
       if (startBtn) startBtn.disabled = !inFrame;
-      cue(inFrame ? "In frame. Press Start when you are ready." : "Get your whole body in frame, including your feet.");
+      cue(inFrame ? "In frame. Press Start when you are ready." : "Get your arms in frame.");
     });
   }
   if (retryBtn) {
