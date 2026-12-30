@@ -1,14 +1,13 @@
 :root {
-  --paper: #f4efe4;
-  --paper-2: #e7f0ea;
-  --ink: #161d27;
-  --muted: #5a6270;
-  --line: #d5cbb8;
-  --accent: #1a5c4e;
-  --accent-hover: #134339;
-  --brass: #8d6a38;
-  --white: #fbf8f1;
-  --start: #c9842a;
+  --bg: #303940;
+  --bg-deep: #283138;
+  --panel: #38434c;
+  --ink: #e7eef3;
+  --muted: #b7c2cc;
+  --rule: #51606b;
+  --accent: #89b0d1;
+  --accent-strong: #a9c6de;
+  --logo-gray: #6d767f;
   --max: 42rem;
   --header-h: 4.4rem;
 }
@@ -25,11 +24,12 @@ html {
 
 body.climb {
   margin: 0;
+  min-height: 100vh;
   color: var(--ink);
-  background: var(--paper);
-  font-family: "Figtree", "Segoe UI", sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  background:
+    radial-gradient(ellipse at top, #3a4650 0%, var(--bg) 52%),
+    var(--bg);
+  font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
 .skip {
@@ -39,7 +39,7 @@ body.climb {
   z-index: 40;
   padding: 0.5rem 0.8rem;
   background: var(--accent);
-  color: var(--white);
+  color: #1c2830;
   text-decoration: none;
 }
 
@@ -56,8 +56,8 @@ body.climb {
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  border-bottom: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -71,18 +71,17 @@ body.climb {
 
 .climb-head strong {
   display: block;
-  font-family: "Fraunces", Georgia, serif;
   font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .kicker {
   margin: 0 0 0.25rem;
-  color: var(--brass);
+  color: var(--accent);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -100,20 +99,19 @@ body.climb {
 
 h1,
 h2 {
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 560;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 h1 {
   margin: 0 0 0.7rem;
-  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  font-size: clamp(1.7rem, 7vw, 2.15rem);
 }
 
 h2 {
   margin: 0 0 0.8rem;
-  font-size: 1.45rem;
+  font-size: 1.35rem;
 }
 
 .lede,
@@ -136,20 +134,19 @@ h2 {
   bottom: 1.4rem;
   left: calc(0.75rem + 1.05rem);
   width: 3px;
-  background: var(--line);
+  background: var(--rule);
 }
 
 .rung {
   position: relative;
   margin: 0 0 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--white);
+  border: 1px solid var(--rule);
+  background: rgba(40, 49, 56, 0.72);
 }
 
 .rung.start {
-  border-color: var(--start);
-  background: #fff8ec;
+  border-color: var(--accent);
+  background: var(--panel);
 }
 
 .rung.optional {
@@ -179,16 +176,16 @@ h2 {
   height: 2.1rem;
   border: 2px solid var(--accent);
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--bg-deep);
   color: var(--accent);
   font-size: 0.92rem;
   font-weight: 700;
 }
 
 .rung.start .num {
-  border-color: var(--start);
-  background: var(--start);
-  color: #fff8ec;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1c2830;
 }
 
 .kid {
@@ -221,7 +218,7 @@ h2 {
 
 .rung dl div {
   padding: 0.55rem 0 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .rung dt {
@@ -234,14 +231,14 @@ h2 {
 
 .rung dd {
   margin: 0.15rem 0 0;
+  color: var(--ink);
 }
 
 .floor-note {
   margin: 0.4rem 0 1.4rem;
   padding: 1.1rem 1rem 1.15rem;
-  border: 1px solid var(--start);
-  border-radius: 12px;
-  background: #fff8ec;
+  border: 1px solid var(--accent);
+  background: rgba(40, 49, 56, 0.72);
 }
 
 .warmup {
@@ -254,7 +251,7 @@ h2 {
 }
 
 .safety {
-  color: #7a4b12;
+  color: var(--accent-strong);
 }
 
 .up-hint {
@@ -265,6 +262,7 @@ h2 {
 
 .climb-foot {
   padding: 1.1rem 0 1.6rem;
+  border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 0.85rem;
 }
