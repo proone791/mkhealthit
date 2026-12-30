@@ -613,6 +613,9 @@
   }
 
   async function openGame() {
+    var other = document.getElementById("pullup");
+    var otherClose = document.getElementById("pullup-close");
+    if (other && !other.hidden && otherClose) otherClose.click();
     overlay.hidden = false;
     document.body.classList.add("minigame-open");
     resetRoundUi();
