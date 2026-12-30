@@ -1,4 +1,150 @@
-(function () {
+(function (root) {
+  var kinds = [
+    { id: "push-up", label: "Push-up", points: 1 },
+    { id: "pseudo", label: "Pseudo push-up", points: 2 },
+    { id: "pike", label: "Pike push-up", points: 3 },
+    { id: "handstand", label: "Handstand push-up", points: 4 },
+    { id: "planche", label: "Planche push-up", points: 5 }
+  ];
+
+  function kindById(id) {
+    return kinds.filter(function (item) { return item.id === id; })[0] || kinds[0];
+  }
+
+  function visible(point) {
+    return point && (point.visibility == null || point.visibility > 0.45);
+  }
+
+  function angle(a, b, c) {
+    var abx = a.x - b.x;
+    var aby = a.y - b.y;
+    var cbx = c.x - b.x;
+    var cby = c.y - b.y;
+    var mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
+    if (!mag) return 180;
+    var cosine = Math.min(1, Math.max(-1, (abx * cbx + aby * cby) / mag));
+    return Math.acos(cosine) * 180 / Math.PI;
+  }
+
+  function mid(a, b) {
+    return {
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      z: ((a.z || 0) + (b.z || 0)) / 2
+    };
+  }
+
+  function pairMid(landmarks, left, right) {
+    var a = landmarks[left];
+    var b = landmarks[right];
+    if (visible(a) && visible(b)) return mid(a, b);
+    if (visible(a)) return a;
+    if (visible(b)) return b;
+    return null;
+  }
+
+  function bodyShape(landmarks) {
+    if (!landmarks) return null;
+    var shoulders = pairMid(landmarks, 11, 12);
+    var hips = pairMid(landmarks, 23, 24);
+    if (!shoulders || !hips) return null;
+    return {
+      nose: visible(landmarks[0]) ? landmarks[0] : null,
+      shoulders: shoulders,
+      hips: hips,
+      wrists: pairMid(landmarks, 15, 16),
+      knees: pairMid(landmarks, 25, 26),
+      ankles: pairMid(landmarks, 27, 28)
+    };
+  }
+
+  function hipAngleOf(body) {
+    if (!body.ankles) return null;
+    return angle(body.shoulders, body.hips, body.ankles);
+  }
+
+  function wristAlongTorso(body) {
+    if (!body.wrists) return null;
+    var tx = body.hips.x - body.shoulders.x;
+    var ty = body.hips.y - body.shoulders.y;
+    var len2 = tx * tx + ty * ty;
+    if (!len2) return null;
+    return ((body.wrists.x - body.shoulders.x) * tx + (body.wrists.y - body.shoulders.y) * ty) / len2;
+  }
+
+  function classifyPushup(landmarks) {
+    var body = bodyShape(landmarks);
+    if (!body) return kinds[0];
+
+    var hipAngle = hipAngleOf(body);
+    var feet = body.ankles || body.knees;
+
+    if (feet && feet.y < body.hips.y - 0.05 && body.hips.y < body.shoulders.y + 0.04) {
+      return kindById("handstand");
+    }
+    if (body.nose && body.ankles && body.ankles.y < body.shoulders.y - 0.12 && body.nose.y > body.shoulders.y - 0.02) {
+      return kindById("handstand");
+    }
+
+    if (body.ankles) {
+      var hipsHigh = body.hips.y < body.shoulders.y - 0.045 && body.hips.y < body.ankles.y - 0.045;
+      var piked = hipAngle != null && hipAngle < 148 && body.hips.y < body.shoulders.y - 0.03;
+      if (hipsHigh || piked) return kindById("pike");
+    }
+
+    var hipsLevel = body.hips.y >= body.shoulders.y - 0.03;
+
+    if (body.ankles && body.wrists) {
+      var feetUp = body.ankles.y < body.wrists.y - 0.08;
+      var bodyFlat = Math.abs(body.shoulders.y - body.hips.y) < 0.11 && Math.abs(body.hips.y - body.ankles.y) < 0.13;
+      var straight = hipAngle == null || hipAngle > 125;
+      if (feetUp && bodyFlat && straight && hipsLevel) return kindById("planche");
+    }
+
+    if (body.wrists && body.ankles) {
+      var along = wristAlongTorso(body);
+      var feetDown = body.ankles.y > body.wrists.y - 0.06;
+      var plank = hipsLevel && (hipAngle == null || hipAngle > 125);
+      var torsoDx = Math.abs(body.hips.x - body.shoulders.x);
+      var torsoDy = Math.abs(body.hips.y - body.shoulders.y);
+      var leaned = false;
+      if (along != null && torsoDx >= torsoDy) {
+        leaned = along > 0.28 && along < 0.78;
+      } else if (body.hips.y > body.shoulders.y + 0.04) {
+        var height = body.hips.y - body.shoulders.y;
+        var wristDrop = (body.wrists.y - body.shoulders.y) / height;
+        leaned = wristDrop > 0.32 && wristDrop < 0.9;
+      }
+      if (feetDown && plank && leaned) return kindById("pseudo");
+    }
+
+    return kinds[0];
+  }
+
+  function voteKind(ids) {
+    if (!ids || !ids.length) return kinds[0];
+    var counts = {};
+    var best = kinds[0];
+    var bestCount = 0;
+    ids.forEach(function (id) {
+      counts[id] = (counts[id] || 0) + 1;
+      var item = kindById(id);
+      if (counts[id] > bestCount || (counts[id] === bestCount && item.points > best.points)) {
+        best = item;
+        bestCount = counts[id];
+      }
+    });
+    return best;
+  }
+
+  root.FloorClimbPushup = {
+    kinds: kinds,
+    classify: classifyPushup,
+    vote: voteKind
+  };
+
+  if (typeof document === "undefined") return;
+
   var overlay = document.getElementById("minigame");
   var openBtn = document.getElementById("minigame-open");
   var closeBtn = document.getElementById("minigame-close");
@@ -15,7 +161,6 @@
   var paceEl = document.getElementById("minigame-pace");
   var kindPaceEl = document.getElementById("minigame-kind-pace");
   var diffWrap = document.getElementById("minigame-diffs");
-  var kindWrap = document.getElementById("minigame-kinds");
   var resultEl = document.getElementById("minigame-result");
   if (!overlay || !openBtn || !video || !canvas) return;
 
@@ -35,12 +180,14 @@
   var youPoints = 0;
   var botReps = 0;
   var botTarget = 0;
-  var botPointsEach = 3;
+  var botPointsEach = 1;
   var repPhase = "up";
   var downFrames = 0;
   var upFrames = 0;
   var inFrame = false;
   var lastCue = "";
+  var seenKind = kinds[0];
+  var repVotes = [];
   var difficulties = [
     { id: "beginner", label: "Beginner", interval: 8000 },
     { id: "easy", label: "Easy", interval: 5500 },
@@ -49,17 +196,6 @@
     { id: "master", label: "Master", interval: 1400 }
   ];
   var difficulty = difficulties[0];
-  var kinds = [
-    { id: "wall", label: "Wall push-up", points: 1 },
-    { id: "incline", label: "Incline push-up", points: 2 },
-    { id: "knee", label: "Knee push-up", points: 2 },
-    { id: "push-up", label: "Push-up", points: 3 },
-    { id: "pseudo", label: "Pseudo push-up", points: 4 },
-    { id: "pike", label: "Pike push-up", points: 5 },
-    { id: "handstand", label: "Handstand push-up", points: 8 },
-    { id: "planche", label: "Planche push-up", points: 10 }
-  ];
-  var kind = kinds[3];
 
   var MEDIAPIPE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
   var MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -90,36 +226,24 @@
     });
   }
 
-  function setButtonsLocked(wrap, locked) {
-    if (!wrap) return;
-    Array.prototype.forEach.call(wrap.querySelectorAll(".minigame-diff"), function (btn) {
+  function setDifficultyLocked(locked) {
+    if (!diffWrap) return;
+    Array.prototype.forEach.call(diffWrap.querySelectorAll(".minigame-diff"), function (btn) {
       btn.disabled = locked;
     });
   }
 
-  function setDifficultyLocked(locked) {
-    setButtonsLocked(diffWrap, locked);
-    setButtonsLocked(kindWrap, locked);
-  }
-
   function paintKind() {
-    if (kindPaceEl) {
-      kindPaceEl.textContent = kind.label + ": " + kind.points + " point" + (kind.points === 1 ? "" : "s") + " each. The bot does regular push-ups worth 3.";
-    }
-    if (!kindWrap) return;
-    Array.prototype.forEach.call(kindWrap.querySelectorAll(".minigame-diff"), function (btn) {
-      var on = btn.getAttribute("data-kind") === kind.id;
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
+    if (!kindPaceEl) return;
+    kindPaceEl.textContent = "Camera sees: " + seenKind.label + " · " + seenKind.points + ". Push-up 1 · Pseudo 2 · Pike 3 · Handstand 4 · Planche 5. The bot does regular push-ups worth 1.";
   }
 
-  function chooseKind(id) {
-    if (phase === "countdown" || phase === "play") return;
-    var next = kinds.filter(function (item) { return item.id === id; })[0];
-    if (!next) return;
-    kind = next;
+  function noteKind(landmarks) {
+    seenKind = classifyPushup(landmarks);
     paintKind();
+    if (phase === "play" && (repPhase === "down" || downFrames > 0)) {
+      repVotes.push(seenKind.id);
+    }
   }
 
   function chooseDifficulty(id) {
@@ -141,21 +265,6 @@
     return mins + ":" + (secs < 10 ? "0" : "") + secs;
   }
 
-  function visible(point) {
-    return point && (point.visibility == null || point.visibility > 0.45);
-  }
-
-  function angle(a, b, c) {
-    var abx = a.x - b.x;
-    var aby = a.y - b.y;
-    var cbx = c.x - b.x;
-    var cby = c.y - b.y;
-    var mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
-    if (!mag) return 180;
-    var cosine = Math.min(1, Math.max(-1, (abx * cbx + aby * cby) / mag));
-    return Math.acos(cosine) * 180 / Math.PI;
-  }
-
   function armAngle(landmarks, shoulder, elbow, wrist) {
     if (!visible(landmarks[shoulder]) || !visible(landmarks[elbow]) || !visible(landmarks[wrist])) {
       return null;
@@ -164,7 +273,7 @@
   }
 
   function poseReady(landmarks) {
-    var needed = [11, 12, 13, 14, 15, 16, 23, 24];
+    var needed = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
     for (var i = 0; i < needed.length; i += 1) {
       if (!visible(landmarks[needed[i]])) return false;
     }
@@ -178,7 +287,8 @@
     if (!landmarks) return;
     var pairs = [
       [11, 13], [13, 15], [12, 14], [14, 16],
-      [11, 12], [11, 23], [12, 24], [23, 24]
+      [11, 12], [11, 23], [12, 24], [23, 24],
+      [23, 25], [25, 27], [24, 26], [26, 28]
     ];
     ctx.save();
     ctx.translate(w, 0);
@@ -195,7 +305,7 @@
       ctx.stroke();
     });
     ctx.fillStyle = "#f2d36b";
-    [11, 12, 13, 14, 15, 16, 23, 24].forEach(function (idx) {
+    [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(function (idx) {
       var point = landmarks[idx];
       if (!visible(point)) return;
       ctx.beginPath();
@@ -215,11 +325,12 @@
     if (!poseReady(landmarks)) {
       inFrame = false;
       if (phase === "setup" || phase === "ready") {
-        cue("Get your arms, shoulders, and hips in frame.");
+        cue("Get your whole body in frame, including your feet.");
       }
       return;
     }
     inFrame = true;
+    noteKind(landmarks);
     var left = armAngle(landmarks, 11, 13, 15);
     var right = armAngle(landmarks, 12, 14, 16);
     if (left == null || right == null) return;
@@ -227,7 +338,7 @@
 
     if (phase === "setup" || phase === "ready") {
       if (startBtn) startBtn.disabled = false;
-      cue("In frame. Press Start when you are ready.");
+      cue("In frame. Camera sees " + seenKind.label.toLowerCase() + ". Press Start when you are ready.");
       phase = "ready";
       return;
     }
@@ -247,11 +358,13 @@
       upFrames += 1;
       downFrames = 0;
       if (upFrames >= 2 && repPhase === "down") {
+        var scored = voteKind(repVotes);
         youReps += 1;
-        youPoints += kind.points;
+        youPoints += scored.points;
         setScore();
         repPhase = "up";
-        cue("Good " + kind.label.toLowerCase() + ". +" + kind.points);
+        repVotes = [];
+        cue("Good " + scored.label.toLowerCase() + ". +" + scored.points);
       } else if (repPhase === "up") {
         cue("Down, then all the way up.");
       }
@@ -349,11 +462,12 @@
     repPhase = "up";
     downFrames = 0;
     upFrames = 0;
+    repVotes = [];
     setScore();
     if (resultEl) resultEl.hidden = true;
     if (clockEl) clockEl.textContent = "1:00";
     roundEnds = Date.now() + 60000;
-    cue("Go. Full " + kind.label.toLowerCase() + "s only.");
+    cue("Go. Full push-ups only. The camera scores the kind it sees.");
   }
 
   function startCountdown() {
@@ -386,6 +500,8 @@
     youReps = 0;
     youPoints = 0;
     botReps = 0;
+    seenKind = kinds[0];
+    repVotes = [];
     setScore();
     if (clockEl) clockEl.textContent = "1:00";
     if (resultEl) resultEl.hidden = true;
@@ -487,7 +603,7 @@
       await loadLandmarker();
       running = true;
       loop();
-      setStatus("Get your arms, shoulders, and hips in frame.");
+      setStatus("Get your whole body in frame, including your feet.");
     } catch (err) {
       if (stream) setStatus("Could not load the rep counter. Check the network, then try again.");
       else setStatus(cameraError(err));
@@ -515,7 +631,7 @@
       resetRoundUi();
       phase = inFrame ? "ready" : "setup";
       if (startBtn) startBtn.disabled = !inFrame;
-      cue(inFrame ? "In frame. Press Start when you are ready." : "Get your arms, shoulders, and hips in frame.");
+      cue(inFrame ? "In frame. Press Start when you are ready." : "Get your whole body in frame, including your feet.");
     });
   }
   if (retryBtn) {
@@ -531,13 +647,6 @@
       chooseDifficulty(btn.getAttribute("data-diff"));
     });
   }
-  if (kindWrap) {
-    kindWrap.addEventListener("click", function (event) {
-      var btn = event.target.closest(".minigame-diff");
-      if (!btn || btn.disabled) return;
-      chooseKind(btn.getAttribute("data-kind"));
-    });
-  }
   paintDifficulty();
   paintKind();
   overlay.addEventListener("click", function (event) {
@@ -546,4 +655,4 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !overlay.hidden) closeGame();
   });
-})();
+})(typeof window !== "undefined" ? window : globalThis);
