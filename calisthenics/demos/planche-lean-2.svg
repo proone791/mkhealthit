@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440">
+  <rect width="720" height="440" fill="#12181c"/>
+  <rect x="40" y="392" width="640" height="6" rx="3" fill="#51606b"/>
+  <g transform="translate(0 -5)">
+  <line x1="198.0" y1="250.0" x2="226.0" y2="314.0" stroke="#8ea0ad" stroke-width="18" stroke-linecap="round"/>
+  <line x1="226.0" y1="314.0" x2="260.0" y2="368.0" stroke="#8ea0ad" stroke-width="15" stroke-linecap="round"/>
+  <ellipse cx="270.0" cy="370.0" rx="14" ry="6" fill="#8ea0ad"/>
+  <line x1="376.0" y1="266.0" x2="508.0" y2="316.0" stroke="#8ea0ad" stroke-width="22" stroke-linecap="round"/>
+  <line x1="508.0" y1="316.0" x2="620.0" y2="368.0" stroke="#8ea0ad" stroke-width="18" stroke-linecap="round"/>
+  <line x1="620.0" y1="368.0" x2="642.0" y2="369.0" stroke="#8ea0ad" stroke-width="8" stroke-linecap="round"/>
+  <line x1="368.0" y1="262.0" x2="500.0" y2="312.0" stroke="#d7e0e6" stroke-width="24" stroke-linecap="round"/>
+  <line x1="500.0" y1="312.0" x2="612.0" y2="368.0" stroke="#d7e0e6" stroke-width="19" stroke-linecap="round"/>
+  <line x1="612.0" y1="368.0" x2="634.0" y2="369.0" stroke="#d7e0e6" stroke-width="9" stroke-linecap="round"/>
+  <line x1="186.0" y1="246.0" x2="368.0" y2="262.0" stroke="#d7e0e6" stroke-width="42" stroke-linecap="round"/>
+  <ellipse cx="368.0" cy="262.0" rx="24" ry="19" fill="#3d4850"/>
+  <ellipse cx="286.1" cy="254.8" rx="26" ry="19" fill="#d7e0e6"/>
+  <line x1="186.0" y1="246.0" x2="150.0" y2="232.0" stroke="#d7e0e6" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="118.0" cy="214.0" r="24" fill="#d7e0e6"/>
+  <circle cx="125.0" cy="216.0" r="5" fill="#3d4850" opacity="0.28"/>
+  <line x1="186.0" y1="246.0" x2="214.0" y2="312.0" stroke="#d7e0e6" stroke-width="19" stroke-linecap="round"/>
+  <line x1="214.0" y1="312.0" x2="248.0" y2="368.0" stroke="#d7e0e6" stroke-width="16" stroke-linecap="round"/>
+  <ellipse cx="258.0" cy="370.0" rx="14" ry="6" fill="#d7e0e6"/>
+  </g>
+</svg>
