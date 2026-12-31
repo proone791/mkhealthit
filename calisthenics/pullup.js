@@ -174,10 +174,9 @@
   var botReps = 0;
   var botTarget = 0;
   var botPointsEach = 1;
-  var repPhase = "hang";
+  var repPhase = "wait";
   var pullFrames = 0;
   var hangFrames = 0;
-  var inFrame = false;
   var lastCue = "";
   var seenKind = kinds[0];
   var repVotes = [];
@@ -314,40 +313,39 @@
     setStatus(text);
   }
 
+  var READY_CUE = "Press Start, then grab the bar.";
+
+  function markReady() {
+    phase = "ready";
+    if (startBtn) startBtn.disabled = false;
+    cue(READY_CUE);
+  }
+
   function readPullup(landmarks, world) {
+    if (phase !== "play") return;
     if (!poseReady(landmarks, world)) {
-      inFrame = false;
-      if (phase === "setup" || phase === "ready" || phase === "play") {
-        cue("Hang with your arms in frame.");
-      }
+      cue("Hang with your arms in frame.");
       return;
     }
     var avg = bestArmAngle(landmarks, world);
     var body = bodyShape(landmarks);
     var isHanging = hanging(landmarks);
+    var pulled = avg < 115 && (chinClears(body) || !isHanging);
+    var hung = avg > 140 && isHanging;
 
-    if (phase === "setup" || phase === "ready") {
-      if (!isHanging) {
-        inFrame = false;
-        if (startBtn) startBtn.disabled = true;
-        cue("Hang with your arms overhead.");
-        return;
+    if (repPhase === "wait") {
+      hangFrames = hung ? hangFrames + 1 : 0;
+      if (hangFrames >= 2) {
+        repPhase = "hang";
+        noteKind(landmarks);
+        cue("Pull until the chin clears, then hang.");
+      } else {
+        cue("Grab the bar and hang.");
       }
-      inFrame = true;
-      noteKind(landmarks);
-      if (startBtn) startBtn.disabled = false;
-      cue("In frame. Camera sees " + seenKind.label.toLowerCase() + ". Press Start when you are ready.");
-      phase = "ready";
       return;
     }
 
-    inFrame = true;
     noteKind(landmarks);
-
-    if (phase !== "play") return;
-
-    var pulled = avg < 115 && (chinClears(body) || !isHanging);
-    var hung = avg > 140 && isHanging;
 
     if (pulled) {
       pullFrames += 1;
@@ -406,11 +404,8 @@
     var world = result && result.worldLandmarks && result.worldLandmarks[0];
     drawPose(landmarks);
     if (landmarks) readPullup(landmarks, world);
-    else {
-      inFrame = false;
-      if (phase === "setup" || phase === "ready" || phase === "play") {
-        cue("Step back so the camera can see you.");
-      }
+    else if (phase === "play") {
+      cue("Step back so the camera can see you.");
     }
     if (phase === "play") {
       var left = roundEnds - Date.now();
@@ -465,7 +460,7 @@
     youPoints = 0;
     botReps = 0;
     botTarget = Math.floor(60000 / difficulty.interval);
-    repPhase = "hang";
+    repPhase = "wait";
     pullFrames = 0;
     hangFrames = 0;
     repVotes = [];
@@ -480,10 +475,6 @@
 
   function startCountdown() {
     if (phase !== "ready" && phase !== "done") return;
-    if (!inFrame) {
-      cue("Hang in frame first.");
-      return;
-    }
     phase = "countdown";
     countdownLeft = 3;
     if (startBtn) startBtn.disabled = true;
@@ -617,9 +608,10 @@
       await startCamera();
       setStatus("Loading the rep counter…");
       await loadLandmarker();
+      if (overlay.hidden) return;
       running = true;
+      markReady();
       loop();
-      setStatus("Hang with your arms in frame. Chin height helps the camera tell the pull-up kind.");
     } catch (err) {
       if (stream) setStatus("Could not load the rep counter. Check the network, then try again.");
       else setStatus(cameraError(err));
@@ -646,9 +638,7 @@
   if (againBtn) {
     againBtn.addEventListener("click", function () {
       resetRoundUi();
-      phase = inFrame ? "ready" : "setup";
-      if (startBtn) startBtn.disabled = !inFrame;
-      cue(inFrame ? "In frame. Press Start when you are ready." : "Hang with your arms in frame.");
+      markReady();
     });
   }
   if (retryBtn) {
