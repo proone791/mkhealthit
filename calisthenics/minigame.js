@@ -185,6 +185,7 @@
   var againBtn = document.getElementById("minigame-again");
   var retryBtn = document.getElementById("minigame-retry");
   var video = document.getElementById("minigame-video");
+  var botVideo = document.getElementById("minigame-bot-video");
   var canvas = document.getElementById("minigame-canvas");
   var statusEl = document.getElementById("minigame-status");
   var clockEl = document.getElementById("minigame-clock");
@@ -289,6 +290,17 @@
 
   function botScoreFor(elapsed) {
     return Math.min(botTarget, Math.floor(elapsed / difficulty.interval));
+  }
+
+  function playBot(on) {
+    if (!botVideo) return;
+    if (on) {
+      botVideo.playbackRate = Math.max(0.6, 4000 / difficulty.interval);
+      var play = botVideo.play();
+      if (play && play.catch) play.catch(function () {});
+    } else {
+      botVideo.pause();
+    }
   }
 
   function formatClock(ms) {
@@ -455,6 +467,7 @@
     if (phase !== "play") return;
     phase = "done";
     stopRoundTimers();
+    playBot(false);
     if (clockEl) clockEl.textContent = "0:00";
     botReps = botTarget;
     setScore();
@@ -487,6 +500,8 @@
     if (resultEl) resultEl.hidden = true;
     if (clockEl) clockEl.textContent = "1:00";
     roundEnds = Date.now() + 60000;
+    if (botVideo) botVideo.currentTime = 0;
+    playBot(true);
     cue("Go. Full push-ups only. The camera scores the kind it sees.");
   }
 
@@ -535,6 +550,8 @@
     paintDifficulty();
     paintKind();
     lastCue = "";
+    playBot(false);
+    if (botVideo) botVideo.currentTime = 0;
   }
 
   function cameraError(err) {
@@ -613,9 +630,12 @@
   }
 
   async function openGame() {
-    var other = document.getElementById("pullup");
-    var otherClose = document.getElementById("pullup-close");
-    if (other && !other.hidden && otherClose) otherClose.click();
+    ["pullup", "handstand-game", "planche-game"].forEach(function (id) {
+      var other = document.getElementById(id);
+      var closeId = id === "pullup" ? "pullup-close" : id === "handstand-game" ? "handstand-close" : "planche-close";
+      var otherClose = document.getElementById(closeId);
+      if (other && !other.hidden && otherClose) otherClose.click();
+    });
     overlay.hidden = false;
     document.body.classList.add("minigame-open");
     resetRoundUi();
@@ -638,6 +658,7 @@
   function closeGame() {
     stopRoundTimers();
     stopCamera();
+    playBot(false);
     overlay.hidden = true;
     document.body.classList.remove("minigame-open");
     resetRoundUi();

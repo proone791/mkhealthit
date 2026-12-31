@@ -25,6 +25,8 @@
         <button class="reset-stats" id="reset-stats" type="button">Reset statistics</button>
         <button class="reset-stats" id="minigame-open" type="button">Push-up minigame</button>
         <button class="reset-stats" id="pullup-open" type="button">Pull-up minigame</button>
+        <button class="reset-stats" id="handstand-open" type="button">Handstand minigame</button>
+        <button class="reset-stats" id="planche-open" type="button">Planche minigame</button>
       </div>
     </div>
   </header>
@@ -684,15 +686,21 @@
       </div>
       <p class="minigame-pace" id="minigame-pace">Beginner bot: one push-up every 8 seconds.</p>
       <p class="minigame-pace" id="minigame-kind-pace">Camera sees: waiting. Push-up 1 · Pseudo 2 · Pike 3 · Handstand 4 · Planche 5. The bot does regular push-ups worth 1.</p>
-      <div class="minigame-stage">
-        <video id="minigame-video" playsinline muted autoplay></video>
-        <canvas id="minigame-canvas"></canvas>
-        <div class="minigame-hud">
-          <p class="minigame-clock" id="minigame-clock">1:00</p>
-          <p>You <strong id="minigame-you">0</strong> pts</p>
-          <p><span id="minigame-bot-label">Beginner</span> <strong id="minigame-bot">0</strong> pts</p>
+      <div class="minigame-arena">
+        <div class="minigame-stage">
+          <video id="minigame-video" playsinline muted autoplay></video>
+          <canvas id="minigame-canvas"></canvas>
+          <div class="minigame-hud">
+            <p class="minigame-clock" id="minigame-clock">1:00</p>
+            <p>You <strong id="minigame-you">0</strong> pts</p>
+            <p><span id="minigame-bot-label">Beginner</span> <strong id="minigame-bot">0</strong> pts</p>
+          </div>
+          <p class="minigame-status" id="minigame-status">Starting camera…</p>
         </div>
-        <p class="minigame-status" id="minigame-status">Starting camera…</p>
+        <div class="minigame-botstage">
+          <p class="minigame-botname">Bot</p>
+          <video id="minigame-bot-video" src="/calisthenics/demos/push-up.mp4" poster="/calisthenics/demos/push-up-1.webp" playsinline muted loop></video>
+        </div>
       </div>
       <p class="minigame-result" id="minigame-result" hidden></p>
       <div class="minigame-actions">
@@ -743,6 +751,94 @@
     </div>
   </div>
 
+  <div class="minigame" id="handstand-game" hidden>
+    <div class="minigame-card" role="dialog" aria-labelledby="handstand-title" aria-modal="true">
+      <div class="minigame-top">
+        <div>
+          <p class="kicker">Minigame</p>
+          <h2 id="handstand-title">Handstand hold</h2>
+        </div>
+        <button class="reset-stats" id="handstand-close" type="button">Close</button>
+      </div>
+      <p class="minigame-help">Prop the camera so it can see your whole body. Kick up and hold a handstand. The score is how many seconds you hold. Pick a bot difficulty. Harder bots hold longer. They do not go faster. A grown-up should spot.</p>
+      <div class="minigame-diffs" id="handstand-diffs" role="group" aria-label="Bot difficulty">
+        <button class="minigame-diff active" type="button" data-diff="beginner">Beginner</button>
+        <button class="minigame-diff" type="button" data-diff="easy">Easy</button>
+        <button class="minigame-diff" type="button" data-diff="medium">Medium</button>
+        <button class="minigame-diff" type="button" data-diff="hard">Hard</button>
+        <button class="minigame-diff" type="button" data-diff="master">Master</button>
+      </div>
+      <p class="minigame-pace" id="handstand-pace">Beginner bot: holds the handstand for 3 seconds.</p>
+      <div class="minigame-arena">
+        <div class="minigame-stage">
+          <video id="handstand-video" playsinline muted autoplay></video>
+          <canvas id="handstand-canvas"></canvas>
+          <div class="minigame-hud">
+            <p class="minigame-clock" id="handstand-clock">1:00</p>
+            <p>You <strong id="handstand-you">0.0</strong> s</p>
+            <p><span id="handstand-bot-label">Beginner</span> <strong id="handstand-bot">0</strong> s</p>
+          </div>
+          <p class="minigame-status" id="handstand-status">Starting camera…</p>
+        </div>
+        <div class="minigame-botstage">
+          <p class="minigame-botname">Bot</p>
+          <video id="handstand-bot-video" src="/calisthenics/demos/bot-handstand-hold.mp4" poster="/calisthenics/demos/handstand-1.webp" playsinline muted loop></video>
+        </div>
+      </div>
+      <p class="minigame-result" id="handstand-result" hidden></p>
+      <div class="minigame-actions">
+        <button class="complete-btn" id="handstand-start" type="button" disabled>Start</button>
+        <button class="complete-btn" id="handstand-again" type="button" hidden>Play again</button>
+        <button class="complete-btn" id="handstand-retry" type="button" hidden>Try camera again</button>
+      </div>
+      <p class="minigame-privacy">A grown-up should stay nearby. The camera stays on this device and is not uploaded.</p>
+    </div>
+  </div>
+
+  <div class="minigame" id="planche-game" hidden>
+    <div class="minigame-card" role="dialog" aria-labelledby="planche-title" aria-modal="true">
+      <div class="minigame-top">
+        <div>
+          <p class="kicker">Minigame</p>
+          <h2 id="planche-title">Planche hold</h2>
+        </div>
+        <button class="reset-stats" id="planche-close" type="button">Close</button>
+      </div>
+      <p class="minigame-help">Prop the camera to the side so it can see your whole body. Lean forward, lift the feet, and hold. The score is how many seconds you hold. Pick a bot difficulty. Harder bots hold longer. They do not go faster.</p>
+      <div class="minigame-diffs" id="planche-diffs" role="group" aria-label="Bot difficulty">
+        <button class="minigame-diff active" type="button" data-diff="beginner">Beginner</button>
+        <button class="minigame-diff" type="button" data-diff="easy">Easy</button>
+        <button class="minigame-diff" type="button" data-diff="medium">Medium</button>
+        <button class="minigame-diff" type="button" data-diff="hard">Hard</button>
+        <button class="minigame-diff" type="button" data-diff="master">Master</button>
+      </div>
+      <p class="minigame-pace" id="planche-pace">Beginner bot: holds the planche for 2 seconds.</p>
+      <div class="minigame-arena">
+        <div class="minigame-stage">
+          <video id="planche-video" playsinline muted autoplay></video>
+          <canvas id="planche-canvas"></canvas>
+          <div class="minigame-hud">
+            <p class="minigame-clock" id="planche-clock">1:00</p>
+            <p>You <strong id="planche-you">0.0</strong> s</p>
+            <p><span id="planche-bot-label">Beginner</span> <strong id="planche-bot">0</strong> s</p>
+          </div>
+          <p class="minigame-status" id="planche-status">Starting camera…</p>
+        </div>
+        <div class="minigame-botstage">
+          <p class="minigame-botname">Bot</p>
+          <video id="planche-bot-video" src="/calisthenics/demos/bot-planche-hold.mp4" poster="/calisthenics/demos/planche-1.webp" playsinline muted loop></video>
+        </div>
+      </div>
+      <p class="minigame-result" id="planche-result" hidden></p>
+      <div class="minigame-actions">
+        <button class="complete-btn" id="planche-start" type="button" disabled>Start</button>
+        <button class="complete-btn" id="planche-again" type="button" hidden>Play again</button>
+        <button class="complete-btn" id="planche-retry" type="button" hidden>Try camera again</button>
+      </div>
+      <p class="minigame-privacy">A grown-up should stay nearby. The camera stays on this device and is not uploaded.</p>
+    </div>
+  </div>
+
   <div class="confetti" id="confetti" hidden aria-hidden="true"></div>
 
   <div class="tada" id="tada" hidden>
@@ -760,5 +856,7 @@
   <script src="/calisthenics/climb.js"></script>
   <script src="/calisthenics/minigame.js"></script>
   <script src="/calisthenics/pullup.js"></script>
+  <script src="/calisthenics/handstand.js"></script>
+  <script src="/calisthenics/planche.js"></script>
 </body>
 </html>

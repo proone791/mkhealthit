@@ -586,9 +586,12 @@
   }
 
   async function openGame() {
-    var other = document.getElementById("minigame");
-    var otherClose = document.getElementById("minigame-close");
-    if (other && !other.hidden && otherClose) otherClose.click();
+    ["minigame", "handstand-game", "planche-game"].forEach(function (id) {
+      var other = document.getElementById(id);
+      var closeId = id === "minigame" ? "minigame-close" : id === "handstand-game" ? "handstand-close" : "planche-close";
+      var otherClose = document.getElementById(closeId);
+      if (other && !other.hidden && otherClose) otherClose.click();
+    });
     overlay.hidden = false;
     document.body.classList.add("minigame-open");
     resetRoundUi();
