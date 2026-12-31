@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://mkhealthit.com/calisthenics">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/calisthenics/climb.css?v=half-half">
+  <link rel="stylesheet" href="/calisthenics/climb.css?v=you-hud">
 </head>
 <body class="climb">
   <a class="skip" href="#floor">Skip to the floor</a>
@@ -689,9 +689,11 @@
         <div class="minigame-stage">
           <video id="minigame-video" playsinline muted autoplay></video>
           <canvas id="minigame-canvas"></canvas>
-          <p class="minigame-youname">You</p>
-          <div class="minigame-hud">
+          <div class="minigame-youbar">
+            <p class="minigame-youname">You</p>
             <p class="minigame-clock" id="minigame-clock">1:00</p>
+          </div>
+          <div class="minigame-hud">
             <p>You <strong id="minigame-you">0</strong> pts</p>
             <p><span id="minigame-bot-label">Beginner</span> <strong id="minigame-bot">0</strong> pts</p>
           </div>
@@ -735,9 +737,11 @@
         <div class="minigame-stage">
           <video id="pullup-video" playsinline muted autoplay></video>
           <canvas id="pullup-canvas"></canvas>
-          <p class="minigame-youname">You</p>
-          <div class="minigame-hud">
+          <div class="minigame-youbar">
+            <p class="minigame-youname">You</p>
             <p class="minigame-clock" id="pullup-clock">1:00</p>
+          </div>
+          <div class="minigame-hud">
             <p>You <strong id="pullup-you">0</strong> pts</p>
             <p><span id="pullup-bot-label">Beginner</span> <strong id="pullup-bot">0</strong> pts</p>
           </div>
@@ -780,9 +784,11 @@
         <div class="minigame-stage">
           <video id="handstand-video" playsinline muted autoplay></video>
           <canvas id="handstand-canvas"></canvas>
-          <p class="minigame-youname">You</p>
-          <div class="minigame-hud">
+          <div class="minigame-youbar">
+            <p class="minigame-youname">You</p>
             <p class="minigame-clock" id="handstand-clock">1:00</p>
+          </div>
+          <div class="minigame-hud">
             <p>You <strong id="handstand-you">0.0</strong> s</p>
             <p><span id="handstand-bot-label">Beginner</span> <strong id="handstand-bot">0</strong> s</p>
           </div>
@@ -818,7 +824,7 @@
   </nav>
 
   <script src="/calisthenics/climb.js"></script>
-  <script src="/calisthenics/minigame.js?v=no-planche-game"></script>
+  <script src="/calisthenics/minigame.js?v=pseudo-lean"></script>
   <script src="/calisthenics/pullup.js?v=no-planche-game"></script>
   <script src="/calisthenics/handstand.js?v=no-planche-game"></script>
 </body>

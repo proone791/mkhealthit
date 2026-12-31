@@ -95,13 +95,15 @@
     return angle(body.shoulders, body.hips, body.ankles);
   }
 
-  function wristAlongTorso(body) {
-    if (!body.wrists) return null;
-    var tx = body.hips.x - body.shoulders.x;
-    var ty = body.hips.y - body.shoulders.y;
-    var len2 = tx * tx + ty * ty;
-    if (!len2) return null;
-    return ((body.wrists.x - body.shoulders.x) * tx + (body.wrists.y - body.shoulders.y) * ty) / len2;
+  function shoulderPastHands(body) {
+    if (!body.wrists) return 0;
+    var torsoDx = body.hips.x - body.shoulders.x;
+    var torsoDy = body.hips.y - body.shoulders.y;
+    if (Math.abs(torsoDx) < Math.abs(torsoDy)) return 0;
+    var span = Math.abs(torsoDx);
+    if (span < 0.04) return 0;
+    var headDir = body.shoulders.x >= body.hips.x ? 1 : -1;
+    return ((body.shoulders.x - body.wrists.x) * headDir) / span;
   }
 
   function classifyPushup(landmarks) {
@@ -125,29 +127,16 @@
     }
 
     var hipsLevel = body.hips.y >= body.shoulders.y - 0.03;
+    var plank = hipsLevel && (hipAngle == null || hipAngle > 125);
+    var past = shoulderPastHands(body);
+
+    if (past >= 0.36 && plank) return kindById("pseudo");
 
     if (body.ankles && body.wrists) {
       var feetUp = body.ankles.y < body.wrists.y - 0.08;
       var bodyFlat = Math.abs(body.shoulders.y - body.hips.y) < 0.11 && Math.abs(body.hips.y - body.ankles.y) < 0.13;
       var straight = hipAngle == null || hipAngle > 125;
       if (feetUp && bodyFlat && straight && hipsLevel) return kindById("planche");
-    }
-
-    if (body.wrists && body.ankles) {
-      var along = wristAlongTorso(body);
-      var feetDown = body.ankles.y > body.wrists.y - 0.06;
-      var plank = hipsLevel && (hipAngle == null || hipAngle > 125);
-      var torsoDx = Math.abs(body.hips.x - body.shoulders.x);
-      var torsoDy = Math.abs(body.hips.y - body.shoulders.y);
-      var leaned = false;
-      if (along != null && torsoDx >= torsoDy) {
-        leaned = along > 0.28 && along < 0.78;
-      } else if (body.hips.y > body.shoulders.y + 0.04) {
-        var height = body.hips.y - body.shoulders.y;
-        var wristDrop = (body.wrists.y - body.shoulders.y) / height;
-        leaned = wristDrop > 0.32 && wristDrop < 0.9;
-      }
-      if (feetDown && plank && leaned) return kindById("pseudo");
     }
 
     return kinds[0];

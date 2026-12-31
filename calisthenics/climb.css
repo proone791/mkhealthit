@@ -595,8 +595,8 @@ h2 {
 
 .minigame-botname {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
+  top: 0.45rem;
+  left: 0.45rem;
   z-index: 1;
   margin: 0;
   padding: 0.28rem 0.5rem;
@@ -676,11 +676,22 @@ h2 {
   border-right: 1px solid var(--rule);
 }
 
-.minigame-youname {
+.minigame-youbar {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
-  z-index: 1;
+  top: 0.45rem;
+  left: 0.45rem;
+  right: 0.45rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.minigame-youname,
+.minigame-youbar .minigame-clock {
+  position: static;
   margin: 0;
   padding: 0.28rem 0.5rem;
   background: rgba(16, 22, 26, 0.78);
@@ -688,16 +699,18 @@ h2 {
 }
 
 .minigame-arena .minigame-hud {
-  top: 2.55rem;
-  left: 0.4rem;
-  right: 0.4rem;
-  flex-wrap: wrap;
+  top: 2.45rem;
+  left: 0.45rem;
+  right: 0.45rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.3rem;
 }
 
 .minigame-arena .minigame-hud p {
   font-size: 0.78rem;
-  padding: 0.22rem 0.38rem;
+  padding: 0.28rem 0.4rem;
+  text-align: center;
 }
 
 .minigame-arena .minigame-status {
@@ -824,5 +837,24 @@ body.minigame-open {
 
   .minigame-botstage {
     min-height: 0;
+  }
+
+  .minigame-youbar,
+  .minigame-arena .minigame-hud {
+    left: 0.3rem;
+    right: 0.3rem;
+  }
+
+  .minigame-youname,
+  .minigame-youbar .minigame-clock,
+  .minigame-arena .minigame-hud p,
+  .minigame-botname {
+    padding: 0.2rem 0.32rem;
+    font-size: 0.72rem;
+  }
+
+  .minigame-arena .minigame-hud {
+    top: 2.15rem;
+    grid-template-columns: 1fr;
   }
 }
