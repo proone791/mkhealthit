@@ -630,9 +630,9 @@
   }
 
   async function openGame() {
-    ["pullup", "handstand-game", "planche-game"].forEach(function (id) {
+    ["pullup", "handstand-game"].forEach(function (id) {
       var other = document.getElementById(id);
-      var closeId = id === "pullup" ? "pullup-close" : id === "handstand-game" ? "handstand-close" : "planche-close";
+      var closeId = id === "pullup" ? "pullup-close" : "handstand-close";
       var otherClose = document.getElementById(closeId);
       if (other && !other.hidden && otherClose) otherClose.click();
     });

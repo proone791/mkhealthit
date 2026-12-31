@@ -473,9 +473,9 @@
   }
 
   function closeOtherGames() {
-    ["minigame", "pullup", "planche-game"].forEach(function (id) {
+    ["minigame", "pullup"].forEach(function (id) {
       var other = document.getElementById(id);
-      var otherClose = document.getElementById(id === "minigame" ? "minigame-close" : id === "pullup" ? "pullup-close" : "planche-close");
+      var otherClose = document.getElementById(id === "minigame" ? "minigame-close" : "pullup-close");
       if (other && !other.hidden && otherClose) otherClose.click();
     });
   }

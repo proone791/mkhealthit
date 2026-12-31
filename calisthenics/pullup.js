@@ -603,9 +603,9 @@
   }
 
   async function openGame() {
-    ["minigame", "handstand-game", "planche-game"].forEach(function (id) {
+    ["minigame", "handstand-game"].forEach(function (id) {
       var other = document.getElementById(id);
-      var closeId = id === "minigame" ? "minigame-close" : id === "handstand-game" ? "handstand-close" : "planche-close";
+      var closeId = id === "minigame" ? "minigame-close" : "handstand-close";
       var otherClose = document.getElementById(closeId);
       if (other && !other.hidden && otherClose) otherClose.click();
     });
