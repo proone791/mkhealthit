@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://mkhealthit.com/calisthenics">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/calisthenics/climb.css">
+  <link rel="stylesheet" href="/calisthenics/climb.css?v=half-half">
 </head>
 <body class="climb">
   <a class="skip" href="#floor">Skip to the floor</a>
@@ -690,6 +690,7 @@
         <div class="minigame-stage">
           <video id="minigame-video" playsinline muted autoplay></video>
           <canvas id="minigame-canvas"></canvas>
+          <p class="minigame-youname">You</p>
           <div class="minigame-hud">
             <p class="minigame-clock" id="minigame-clock">1:00</p>
             <p>You <strong id="minigame-you">0</strong> pts</p>
@@ -731,15 +732,22 @@
       </div>
       <p class="minigame-pace" id="pullup-pace">Beginner bot: one pull-up every 8 seconds.</p>
       <p class="minigame-pace" id="pullup-kind-pace">Camera sees: waiting. Pull-up 1 · Chest-to-bar 2 · Muscle-up 3. The bot does regular pull-ups worth 1.</p>
-      <div class="minigame-stage">
-        <video id="pullup-video" playsinline muted autoplay></video>
-        <canvas id="pullup-canvas"></canvas>
-        <div class="minigame-hud">
-          <p class="minigame-clock" id="pullup-clock">1:00</p>
-          <p>You <strong id="pullup-you">0</strong> pts</p>
-          <p><span id="pullup-bot-label">Beginner</span> <strong id="pullup-bot">0</strong> pts</p>
+      <div class="minigame-arena">
+        <div class="minigame-stage">
+          <video id="pullup-video" playsinline muted autoplay></video>
+          <canvas id="pullup-canvas"></canvas>
+          <p class="minigame-youname">You</p>
+          <div class="minigame-hud">
+            <p class="minigame-clock" id="pullup-clock">1:00</p>
+            <p>You <strong id="pullup-you">0</strong> pts</p>
+            <p><span id="pullup-bot-label">Beginner</span> <strong id="pullup-bot">0</strong> pts</p>
+          </div>
+          <p class="minigame-status" id="pullup-status">Starting camera…</p>
         </div>
-        <p class="minigame-status" id="pullup-status">Starting camera…</p>
+        <div class="minigame-botstage">
+          <p class="minigame-botname">Bot</p>
+          <video id="pullup-bot-video" src="/calisthenics/demos/pull-up.mp4" poster="/calisthenics/demos/pull-up-1.webp" playsinline muted loop></video>
+        </div>
       </div>
       <p class="minigame-result" id="pullup-result" hidden></p>
       <div class="minigame-actions">
@@ -773,6 +781,7 @@
         <div class="minigame-stage">
           <video id="handstand-video" playsinline muted autoplay></video>
           <canvas id="handstand-canvas"></canvas>
+          <p class="minigame-youname">You</p>
           <div class="minigame-hud">
             <p class="minigame-clock" id="handstand-clock">1:00</p>
             <p>You <strong id="handstand-you">0.0</strong> s</p>
@@ -817,6 +826,7 @@
         <div class="minigame-stage">
           <video id="planche-video" playsinline muted autoplay></video>
           <canvas id="planche-canvas"></canvas>
+          <p class="minigame-youname">You</p>
           <div class="minigame-hud">
             <p class="minigame-clock" id="planche-clock">1:00</p>
             <p>You <strong id="planche-you">0.0</strong> s</p>
@@ -855,7 +865,7 @@
 
   <script src="/calisthenics/climb.js"></script>
   <script src="/calisthenics/minigame.js"></script>
-  <script src="/calisthenics/pullup.js"></script>
+  <script src="/calisthenics/pullup.js?v=half-half"></script>
   <script src="/calisthenics/handstand.js"></script>
   <script src="/calisthenics/planche.js"></script>
 </body>

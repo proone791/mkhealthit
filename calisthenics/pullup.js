@@ -144,6 +144,7 @@
   var againBtn = document.getElementById("pullup-again");
   var retryBtn = document.getElementById("pullup-retry");
   var video = document.getElementById("pullup-video");
+  var botVideo = document.getElementById("pullup-bot-video");
   var canvas = document.getElementById("pullup-canvas");
   var statusEl = document.getElementById("pullup-status");
   var clockEl = document.getElementById("pullup-clock");
@@ -248,6 +249,17 @@
 
   function botScoreFor(elapsed) {
     return Math.min(botTarget, Math.floor(elapsed / difficulty.interval));
+  }
+
+  function playBot(on) {
+    if (!botVideo) return;
+    if (on) {
+      botVideo.playbackRate = Math.max(0.6, 4000 / difficulty.interval);
+      var play = botVideo.play();
+      if (play && play.catch) play.catch(function () {});
+    } else {
+      botVideo.pause();
+    }
   }
 
   function formatClock(ms) {
@@ -428,6 +440,7 @@
     if (phase !== "play") return;
     phase = "done";
     stopRoundTimers();
+    playBot(false);
     if (clockEl) clockEl.textContent = "0:00";
     botReps = botTarget;
     setScore();
@@ -460,6 +473,8 @@
     if (resultEl) resultEl.hidden = true;
     if (clockEl) clockEl.textContent = "1:00";
     roundEnds = Date.now() + 60000;
+    if (botVideo) botVideo.currentTime = 0;
+    playBot(true);
     cue("Go. Full pull-ups only. The camera scores the kind it sees.");
   }
 
@@ -508,6 +523,8 @@
     paintDifficulty();
     paintKind();
     lastCue = "";
+    playBot(false);
+    if (botVideo) botVideo.currentTime = 0;
   }
 
   function cameraError(err) {
@@ -614,6 +631,7 @@
   function closeGame() {
     stopRoundTimers();
     stopCamera();
+    playBot(false);
     overlay.hidden = true;
     document.body.classList.remove("minigame-open");
     resetRoundUi();
